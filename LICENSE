@@ -1,0 +1,46 @@
+MIT License
+
+Copyright (c) 2025 V0IDNETWORK (ilianothingg@gmail.com)
+https://voidnetwork.ir | https://github.com/V0IDNETWORK
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+WHY MIT?
+
+The MIT License was chosen for this project because:
+
+1. MAXIMUM FREEDOM: Anyone can use, study, modify, and distribute this code
+   without restriction — perfect for an educational project.
+
+2. PERMISSIVE: Unlike GPL, MIT does not require derivative works to be
+   open-source, encouraging broader adoption.
+
+3. COMPATIBILITY: MIT is compatible with virtually all other open-source
+   licenses, allowing VoidKernel code to be incorporated into any project.
+
+4. SIMPLICITY: The license is short and easy to understand, consistent with
+   the project's philosophy of clarity.
+
+5. INDUSTRY STANDARD: Used by Linux kernel drivers, LLVM, and countless
+   systems projects — the right license for serious systems code.
+
+This project is dedicated to the principle that the deepest layers of computing
+should be open, understandable, and accessible to everyone.

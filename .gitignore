@@ -1,0 +1,71 @@
+# =============================================================================
+# .gitignore — VoidKernel
+# =============================================================================
+
+# Build output directory
+build/
+*.o
+*.elf
+*.iso
+*.bin
+*.img
+*.map
+*.d
+
+# NASM listing files
+*.lst
+
+# Editor temporary files
+*.swp
+*.swo
+*~
+.#*
+\#*\#
+
+# IDE directories
+.vscode/
+.idea/
+*.code-workspace
+.clangd/
+compile_commands.json
+
+# macOS metadata
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Linux temp files
+*.orig
+*.rej
+
+# Cross-compiler build artifacts (if built locally)
+/opt/cross/
+${HOME}/opt/cross/
+cross-src/
+cross-build/
+
+# GDB init files (personal preference)
+.gdbinit
+
+# Doxygen output
+docs/html/
+docs/latex/
+docs/xml/
+
+# Valgrind output
+vgcore.*
+callgrind.out.*
+
+# Python bytecode (build scripts)
+__pycache__/
+*.pyc
+*.pyo
+
+# Patch files
+*.patch
+
+# Backup files
+*.bak
+*.backup
