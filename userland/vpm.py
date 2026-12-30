@@ -13,6 +13,8 @@ import sys
 import uuid
 
 INSTALL_RECEIPT = Path('/etc/void-install.json')
+STRICT_DATABASES = Path('/etc/void/require-signed-databases')
+BOOT_ARGUMENTS = Path('/proc/cmdline')
 
 PACKAGE = re.compile(r'^[a-zA-Z0-9][a-zA-Z0-9@+_.:-]{0,127}$')
 SOURCES = {
@@ -87,9 +89,11 @@ def signature_guard(config=Path('/etc/pacman.conf')):
     """Resolve includes and per-repository overrides with pacman's own parser."""
     base = ['pacman-conf', '--config', str(config)]
     repositories = invoke([*base, '--repo-list'], True, 20).splitlines()
-    if not repositories:
-        raise RuntimeError('no configured package repositories found')
+    if not repositories or len(repositories) != len(set(repositories)) or not all(
+            PACKAGE.fullmatch(repo) for repo in repositories):
+        raise RuntimeError('missing or ambiguous package repositories')
     inherited = set(invoke([*base, 'SigLevel'], True, 20).split())
+    strict = STRICT_DATABASES.exists() or STRICT_DATABASES.is_symlink()
     policies = {}
     for repository in repositories:
         tokens = set(invoke([*base, '--repo', repository, 'SigLevel'], True, 20).split()) or inherited
@@ -99,6 +103,13 @@ def signature_guard(config=Path('/etc/pacman.conf')):
         if not {'PackageRequired', 'PackageTrustedOnly'} <= tokens or tokens & {
                 'PackageNever', 'PackageOptional', 'PackageTrustAll'}:
             raise RuntimeError('unsafe package signature policy for repository '+repository)
+        # Only the two upstream development feeds may use optional database signatures.
+        # The policy marker is presence-only; unreadable or broken links must not opt out.
+        database = tokens & {'DatabaseOptional', 'DatabaseRequired'}
+        if ('DatabaseTrustedOnly' not in tokens or tokens & {'DatabaseNever', 'DatabaseTrustAll'}
+                or len(database) != 1 or ('DatabaseOptional' in database and
+                (strict or repository not in {'core', 'extra'}))):
+            raise RuntimeError('unsafe database signature policy for repository '+repository)
         policies[repository] = sorted(tokens)
     return policies
 
@@ -139,8 +150,9 @@ def unresolved_transactions(directory, source):
             # An unreadable/old truncated journal cannot establish a clean prior outcome.
             pending.append(path.name)
             continue
-        if record.get('source') == source and record.get('state') in ('started', 'interrupted'):
-            pending.append(record.get('id', path.name))
+        if record.get('source') == source and (record['state'] in ('started', 'interrupted') or
+                (record['state'] == 'failed' and record.get('recovery_required'))):
+            pending.append(str(record.get('id', path.name)))
     return pending
 
 
@@ -186,7 +198,11 @@ def run_locked(state, source, action, packages):
     record = dict(id=identity, timestamp=datetime.now(timezone.utc).isoformat(), source=source,
                   action=action, packages=packages, state='started', rollback='not_created')
     path = state / (identity+'.json')
-    if source == 'arch' and action in ('update', 'upgrade') and INSTALL_RECEIPT.is_file():
+    full_update = source == 'arch' and action in ('update', 'upgrade')
+    if full_update and not INSTALL_RECEIPT.is_file():
+        if INSTALL_RECEIPT.is_symlink() or 'archisobasedir=void' not in BOOT_ARGUMENTS.read_text().split():
+            raise RuntimeError('missing installation receipt outside live media; refusing unsnapshotted update')
+    elif full_update:
         # The restored root must not inherit a pending journal entry for this update.
         try:
             record['rollback'] = update_snapshot('pre-update-'+identity)
@@ -207,6 +223,11 @@ def run_locked(state, source, action, packages):
     except (OSError, RuntimeError) as error:
         record['state'] = 'failed'
         record['error'] = str(error)
+        if full_update and isinstance(record['rollback'], dict):
+            # A nonzero Pacman exit cannot establish that no databases or files changed.
+            record.update(outcome='unknown', recovery_required=True)
+            raise RuntimeError(f"{error}; further package changes blocked. Inspect history or restore "
+                               + record['rollback']['snapshot'] + ' from live media') from error
         raise
     finally:
         write_record(path, record)
@@ -282,8 +303,15 @@ def main():
                 pacman=bool(shutil.which('pacman')),podman=bool(shutil.which('podman')),
                 curated_void_repositories='not deployed',secure_boot='not verified',
                 rollback='native updates require a system snapshot; offline restore' if INSTALL_RECEIPT.is_file() else 'no install receipt')
-            try:signature_guard();checks['package_signatures']='required'
-            except (OSError,RuntimeError) as error:checks['package_signatures']=str(error)
+            try:
+                policies = signature_guard()
+                checks['package_signatures']='required'
+                checks['database_signatures']={repo: 'required' if 'DatabaseRequired' in tokens else 'optional'
+                                                for repo,tokens in policies.items()}
+            except (OSError,RuntimeError) as error:
+                checks['package_signatures']='policy rejected: '+str(error)
+            if os.geteuid() == 0:
+                checks['native_recovery_required'] = unresolved_transactions(state_directory(), 'arch')
             print(json.dumps(checks,indent=2))
         elif args.action=='history':
             root=state_directory()

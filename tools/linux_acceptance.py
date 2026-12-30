@@ -17,6 +17,7 @@ import tempfile
 import threading
 import time
 import uuid
+from void_release_check import GateError, recovery_target
 
 PROJECT = Path(__file__).resolve().parents[1]
 
@@ -266,7 +267,7 @@ def main():
         shutil.copyfile(PROJECT/'distro'/name, seed_root/name)
     subprocess.run(['xorriso', '-as', 'mkisofs', '-quiet', '-V', 'VOID_QA', '-o', str(seed), str(seed_root)],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    report = dict(schema_version=1, recorded_utc=datetime.now(timezone.utc).isoformat(),
+    report = dict(schema_version=2, recorded_utc=datetime.now(timezone.utc).isoformat(),
         mode=args.mode, iso=str(iso), iso_sha256=iso_digest(iso),
         vm=dict(machine='q35', accelerator='kvm', vcpus=2, ram_mib=args.memory, gpu='virtio-gpu-pci',
                 network='QEMU user NAT; no inbound ports', disk='new task-owned 20 GiB qcow2'),
@@ -304,6 +305,8 @@ def main():
                 if code:
                     raise RuntimeError('could not mount read-only QA seed')
                 command = 'python3 -u /run/void-qa-seed/acceptance_guest.py '+shlex.quote(phase)
+                if phase == 'restore':
+                    command += ' ' + shlex.quote(recovery_target(report, inherited))
                 code, text = guest.command_run(command, timeout=2600 if phase in ('install','installed') else 600,
                                                 password=password if phase == 'install' else None)
                 results = re.findall(r'VOID_QA:RESULT (\{[^\r\n]+\})', text)
@@ -331,7 +334,7 @@ def main():
                 guest.close()
                 manifest.write_text(json.dumps(report, indent=2)+'\n')
         report['passed'] = all(p['passed'] for p in report['phases'])
-    except (OSError, ValueError, RuntimeError, TimeoutError, subprocess.TimeoutExpired, KeyboardInterrupt) as error:
+    except (GateError, OSError, ValueError, RuntimeError, TimeoutError, subprocess.TimeoutExpired, KeyboardInterrupt) as error:
         report['error'] = str(error)
         print('FAIL '+str(error), flush=True)
     finally:

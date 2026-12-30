@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased - 2026-12-31 development checkpoint
+
+- Recorded [RC5 installation and recovery](docs/testing/RC5.md) and package inventory coverage.
+- Added collection status, shared ownership checks and a stop on unresolved system updates.
+- Extended VM checks to link an offline Pacman failure to a particular recovery snapshot.
+- Added CycloneDX generation, verified project ZIP creation and detached checksum signature tooling.
+
 ## Unreleased - 2026-12-30 development checkpoint
 
 - Reviewed destructive installation plans, CLI wizard, BIOS/UEFI GRUB, installed accounts and offline Btrfs recovery.

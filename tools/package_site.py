@@ -8,11 +8,28 @@ import zipfile
 import hashlib
 import re
 
-from void_release_check import ROOT, digest, require, verify_artifacts, verify_report, private
+from void_inventory import inventory
+from void_release_check import ROOT, digest, require, verify_artifacts, verify_report, private, verify_sources
+from void_sbom import build_sbom
+
+
+def create_archive(archive, manifest):
+    with zipfile.ZipFile(archive, 'x') as zipped:
+        for row in sorted(manifest['files'], key=lambda entry: entry['path']):
+            name = row['path']
+            path = ROOT / name
+            require(path.resolve() == path and path.is_relative_to(ROOT) and not private(name)
+                    and not name.startswith(('youtube/', 'build/')), 'Excluded source path')
+            data = path.read_bytes()
+            require(hashlib.sha256(data).hexdigest() == row['sha256'], 'Checkout changed')
+            # Fixed timestamp and modes keep output independent of the checkout filesystem.
+            info = zipfile.ZipInfo('voidkernel/' + name, (1980, 1, 1, 0, 0, 0))
+            info.external_attr = 0o100644 << 16
+            zipped.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED)
 
 
 def validate_archive(archive, manifest):
-    entries = json.loads(manifest.read_bytes())['files']
+    entries = manifest['files']
     expected = {'voidkernel/' + row['path']: row['sha256'] for row in entries}
     require(len(entries) == len(expected) and bool(expected), 'Invalid source inventory')
     with zipfile.ZipFile(archive) as zipped:
@@ -25,24 +42,33 @@ def validate_archive(archive, manifest):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    for key in ('iso', 'report', 'archive', 'inventory', 'native', 'output'):
+    for key in ('iso', 'report', 'native', 'output'):
         p.add_argument('--'+key, type=Path, required=True)
+    p.add_argument('--inventory', type=Path, help='Legacy schema 1 source manifest only')
+    p.add_argument('--archive', type=Path, help='Legacy schema 1 source ZIP only')
     args = p.parse_args()
     output = args.output.resolve()
     require(ROOT/'build' in output.parents and not output.exists(), 'Choose a new output directory in build/')
     iso = args.iso.resolve()
     require(re.fullmatch(r'void-os-linux-x86_64-[0-9]{8}\.iso', iso.name), 'Unexpected image name')
-    sha = digest(iso)
-    verify_artifacts(iso, sha)
     report = json.loads(args.report.read_bytes())
+    legacy = report['schema_version'] == 1
+    require(report['schema_version'] in (1, 2) and bool(args.inventory) == bool(args.archive) == legacy,
+            'Pass both --inventory and --archive only for legacy schema 1 reports')
+    packages = inventory(iso)
+    sha = packages['iso_sha256']
+    verify_artifacts(iso, sha)
     verify_report(report, sha)
-    validate_archive(args.archive, args.inventory)
+    manifest = json.loads(args.inventory.read_bytes()) if legacy else verify_sources(iso)
+    inventory_data = (json.dumps(packages, indent=2) + '\n').encode()
+    sbom = build_sbom(inventory_data, sha)
     results = [{'phase': phase['phase'], 'firmware': phase['firmware'],
                 'live_iso_attached': phase['live_iso_attached'],
                 'checks': [{key: check[key] for key in ('name','status','seconds')}
                            for check in phase['guest']['checks']]} for phase in report['phases']]
-    media = dict(name=iso.name, bytes=iso.stat().st_size, sha256=sha,
-                 archive_sha256=digest(args.archive), results=results)
+    media = dict(name=iso.name, bytes=iso.stat().st_size, sha256=sha, results=results)
+    if not legacy:
+        media['commit'] = manifest['commit']
     source = ROOT/'site'
     template = (source/'index.html').read_text(encoding='utf-8')
     token = 'const media = null;'
@@ -54,14 +80,24 @@ def main():
     shutil.copyfile(args.report.parent/'installed/control-center.png', output/'glass.png')
     shutil.copyfile(args.native, output/'native.png')
     shutil.copyfile(ROOT/'INSTALL.md', downloads/'INSTALL.md')
-    shutil.copyfile(args.archive, downloads/'voidkernel.zip')
+    archive = downloads/'voidkernel.zip'
+    if legacy:
+        shutil.copyfile(args.archive, archive)
+    else:
+        create_archive(archive, manifest)
+    validate_archive(archive, manifest)
+    media['archive_sha256'] = digest(archive)
+    (downloads/'inventory.json').write_bytes(inventory_data)
+    (downloads/'sbom.cdx.json').write_bytes((json.dumps(sbom, indent=2) + '\n').encode())
     # Keep the original ISO independent from edits to the website or its downloads.
     shutil.copyfile(iso, downloads/iso.name)
-    require(digest(downloads/iso.name) == sha and digest(downloads/'voidkernel.zip') == media['archive_sha256'],
-            'Download copy failed verification')
+    require(digest(downloads/iso.name) == sha, 'Download copy failed verification')
     (downloads/'checks.json').write_text(json.dumps(media, indent=2)+'\n', encoding='utf-8')
-    (downloads/'SHA256SUMS.txt').write_text(
-        ''.join(f'{digest(path)}  {path.name}\n' for path in sorted(downloads.iterdir())), encoding='ascii')
+    hashes = {iso.name: sha, archive.name: media['archive_sha256']}
+    for name in ('INSTALL.md', 'checks.json', 'inventory.json', 'sbom.cdx.json'):
+        hashes[name] = digest(downloads/name)
+    (downloads/'SHA256SUMS.txt').write_bytes(
+        ''.join(f'{hashes[name]}  {name}\n' for name in sorted(hashes)).encode('ascii'))
     data = json.dumps(media).replace('<', r'\u003c')
     (output/'index.html').write_text(template.replace(token, 'const media = '+data+';'), encoding='utf-8')
     print('Offline preview only:', output/'index.html')

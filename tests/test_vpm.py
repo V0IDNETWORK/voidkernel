@@ -40,8 +40,8 @@ class PackagePlanTests(unittest.TestCase):
 
 class SignaturePolicyTests(unittest.TestCase):
     def test_resolved_policy_is_checked_for_every_repository(self):
-        outputs = ['core\nextra\n', 'PackageRequired\nPackageTrustedOnly\nDatabaseOptional\n', '',
-                   'PackageRequired\nPackageTrustedOnly\nDatabaseRequired\n']
+        outputs = ['core\nextra\n', 'PackageRequired\nPackageTrustedOnly\nDatabaseOptional\nDatabaseTrustedOnly\n', '',
+                   'PackageRequired\nPackageTrustedOnly\nDatabaseRequired\nDatabaseTrustedOnly\n']
         with patch.object(vpm, 'invoke', side_effect=outputs) as invoke:
             self.assertEqual(set(vpm.signature_guard(Path('/fixture/pacman.conf'))), {'core', 'extra'})
         self.assertEqual(invoke.call_args_list[0].args[0],
@@ -59,6 +59,22 @@ class SignaturePolicyTests(unittest.TestCase):
         with patch.object(vpm, 'invoke', return_value=''):
             with self.assertRaises(RuntimeError):
                 vpm.signature_guard()
+
+    def test_database_policy_and_strict_mode(self):
+        base = 'PackageRequired PackageTrustedOnly '
+        with tempfile.TemporaryDirectory() as tmp, patch.object(vpm, 'STRICT_DATABASES', Path(tmp)/'strict'):
+            for repo, policy in [('community', 'DatabaseOptional DatabaseTrustedOnly'),
+                                 ('core', 'DatabaseNever DatabaseTrustedOnly'),
+                                 ('extra', 'DatabaseRequired DatabaseTrustAll'), ('extra', '')]:
+                with self.subTest(repo=repo, policy=policy), patch.object(vpm, 'invoke', side_effect=[repo, base+policy, '']):
+                    with self.assertRaisesRegex(RuntimeError, 'database signature'):
+                        vpm.signature_guard()
+            vpm.STRICT_DATABASES.touch()
+            with patch.object(vpm, 'invoke', side_effect=['core', base+'DatabaseOptional DatabaseTrustedOnly', '']):
+                with self.assertRaisesRegex(RuntimeError, 'database signature'):
+                    vpm.signature_guard()
+            with patch.object(vpm, 'invoke', side_effect=['void-stable', base+'DatabaseRequired DatabaseTrustedOnly', '']):
+                self.assertIn('void-stable', vpm.signature_guard())
 
     def test_real_pacman_conf_includes_and_repository_overrides(self):
         # An optional read-only command prefix lets WSL exercise the target parser via
@@ -91,6 +107,32 @@ class SignaturePolicyTests(unittest.TestCase):
 
 
 class TransactionTests(unittest.TestCase):
+    def test_lost_receipt_cannot_bypass_installed_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(vpm, 'invoke') as invoke, \
+                patch.object(vpm, 'INSTALL_RECEIPT', Path(tmp)/'missing'), \
+                patch.object(vpm, 'BOOT_ARGUMENTS', Path(tmp)/'cmdline'):
+            vpm.BOOT_ARGUMENTS.write_text('root=UUID=1234 rw')
+            for action in ('update', 'upgrade'):
+                with self.assertRaisesRegex(RuntimeError, 'receipt'):
+                    vpm.run_locked(Path(tmp), 'arch', action, [])
+            invoke.assert_not_called()
+            vpm.BOOT_ARGUMENTS.write_text('archisobasedir=void quiet')
+            vpm.run_locked(Path(tmp), 'arch', 'update', [])
+            invoke.assert_called_once_with(['pacman','-Syu'])
+
+    def test_failed_installed_upgrade_blocks_followup(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(vpm, 'INSTALL_RECEIPT', Path(__file__)), \
+                patch.object(vpm, 'update_snapshot', side_effect=lambda name: dict(snapshot=name)), \
+                patch.object(vpm, 'invoke', side_effect=RuntimeError('mirror failed')), \
+                contextlib.redirect_stderr(io.StringIO()):
+            path = Path(tmp)
+            with self.assertRaisesRegex(RuntimeError, 'pre-update-'):
+                vpm.run_locked(path, 'arch', 'upgrade', [])
+            record = json.loads(next(path.glob('*.json')).read_text())
+            self.assertEqual(vpm.unresolved_transactions(path, 'arch'), [record['id']])
+            self.assertEqual(vpm.unresolved_transactions(path, 'ubuntu'), [])
+            self.assertEqual(record['rollback']['snapshot'], 'pre-update-'+record['id'])
+
     def test_timeout_records_unknown_outcome_and_blocks_retry(self):
         with tempfile.TemporaryDirectory() as temporary:
             state = Path(temporary)

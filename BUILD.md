@@ -32,9 +32,11 @@ Squashfs and BIOS/UEFI GRUB ISO, then atomically exports completed artifacts.
 Use fresh work/output directories to retain prior candidates. Unix metadata and
 staging stay on Linux storage. Manifest and SHA256SUMS.txt identify exact bytes;
 checksums are not release signatures.
+For a space-constrained builder, pass `--compact` with a new work directory.
+Only the new temporary staging tree is cleaned up. Use the exported ISO for QA:
 
 ~~~sh
-python3 -B tools/linux_acceptance.py --iso /var/tmp/void-os/image-candidate/void-os-linux-x86_64-20261230.iso --mode install --output build/linux/acceptance-candidate
+python3 -B tools/linux_acceptance.py --iso build/linux/candidate/void-os-linux-x86_64-20261230.iso --mode install --output build/linux/acceptance-candidate
 ~~~
 
 The harness needs KVM, QEMU, xorriso and OVMF. It creates its own blank 20 GiB qcow2,

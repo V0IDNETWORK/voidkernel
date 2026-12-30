@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import tempfile
 import uuid
 
 
@@ -45,6 +46,8 @@ def main():
     parser.add_argument('--work-dir', type=Path, default=DEFAULT_WORK,
                         help='dedicated image staging directory on Linux storage (default: %(default)s)')
     parser.add_argument("--output-dir", type=Path, default=None)
+    parser.add_argument('--compact', action='store_true',
+                        help='use a new disposable staging tree and retain only the exports')
     args = parser.parse_args()
     if os.geteuid() != 0:
         parser.error('root required to preserve rootfs metadata')
@@ -62,6 +65,15 @@ def main():
         parser.error('use Linux storage for image staging, rather than a Windows-mounted filesystem')
     if not (root/'etc/void-release').exists():
         parser.error('configured target root required')
+    if args.compact:
+        work.mkdir(mode=0o700, parents=True, exist_ok=False)
+        with tempfile.TemporaryDirectory(dir=work, prefix='stage-') as staging:
+            build(project, root, Path(staging), output)
+    else:
+        build(project, root, work, output)
+
+
+def build(project, root, work, output):
     from stage_installer import stage
     stage(root, project)
     # There is deliberately no reuse option: each image rebuild reads the current root.

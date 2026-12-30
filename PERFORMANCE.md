@@ -43,3 +43,27 @@ of CPU. These are not process RSS or exclusive app CPU. Long-term behavior is un
 The installed guest timed tree install at 4.239 s, vpk update at 40.406 s and
 removal at 0.417 s. The update included network access and snapshot creation;
 no kernel or pacman version changed. No throughput or upgrade-speed claim follows.
+
+## 2026-12-31 local RC5 readings
+
+The [RC5 installation and recovery run](docs/testing/RC5.md) used QEMU q35/KVM,
+two vCPUs, 2304 MiB of RAM, a VirtIO GPU and one fresh 20 GiB disk. The ISO
+SHA-256 was `c93de51b2142bcb46ab70e36ac55608f5ac9d2238227bc4ee322ca03b2dcec1c`.
+Timing ends at authenticated serial login. Desktop readiness was checked
+separately. Only the two disk boots have ten one-second samples after settling.
+
+| Phase | Serial login (s) | Median RAM used (MiB) | Mean CPU |
+|---|---:|---:|---:|
+| BIOS live installer | 35.870 | — | — |
+| BIOS installed system | 41.916 | 934.37 | 4.45% |
+| UEFI live recovery | 68.228 | — | — |
+| UEFI restored system | 83.406 | 914.50 | 4.13% |
+
+In a separate paired measurement on the installed system, opening Control Center
+coincided with a rise of 135.19 MiB in system memory use and 7.62 percentage
+points in CPU use. These figures include all guest processes.
+
+Installing `tree` 2.3.2-1 took 6.528 s, the update with a read-only snapshot took
+41.301 s, and removal took 0.470 s. Kernel and Pacman versions stayed the same.
+One run per phase cannot establish an RC4 to RC5 speed change or isolate the
+effect of firmware from the differences between installation and recovery.

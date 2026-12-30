@@ -27,10 +27,31 @@ security boundary comparable to a VM and is not an Android system package backen
 Inside the running VOID guest:
 
     vpm list-sources
+    vpk doctor
+    vpk repo list
     vpm mirror --source arch
     pacman-conf --repo-list
     pacman-conf SigLevel
     vpm env list
+
+`vpk repo list` shows the effective signature policy for each native repository.
+`vpk doctor` summarizes the database signature requirement per repository or
+reports a rejected policy. VPM checks the same policy before native changes.
+It uses `pacman-conf` to resolve included files and repository overrides, and
+rejects missing, duplicate or invalid repository names.
+
+All repositories must require trusted package signatures and accept database
+signatures only from trusted keys. The development policy permits optional
+database signatures only for repositories named `core` and `extra`. All other
+repositories require signed databases. When `/etc/void/require-signed-databases`
+is present, even as a broken symlink, VPM requires `DatabaseRequired` everywhere.
+The marker rejects weaker configurations. It does not change Pacman settings
+or supply missing upstream signatures.
+
+Profiles and collections select packages from the current native repositories.
+`vpk profile status daily` checks installed membership against the local Pacman
+database. See [package management](PACKAGE_MANAGER.md) for selection ownership
+and recovery after a failed update.
 
 For an already created compatibility environment, vpm mirror --source ubuntu or
 --source kali displays its source files. It does not rank mirrors or attest their

@@ -9,6 +9,9 @@ python3 -B tests/test_installer.py
 python3 -B tests/test_voidcore.py
 python3 -B tests/test_vpm.py
 python3 -B tests/test_vpk.py
+python3 -B tests/test_sbom.py
+python3 -B tests/test_release_sign.py
+python3 -B tests/test_release_check.py
 python3 -B tools/build_local.py --output build/release-validation --validate
 ~~~
 
@@ -46,4 +49,11 @@ python3 -B tools/void_release_check.py --iso build/linux/candidate/void-os-linux
 This compares exported files, the embedded source inventory, Git and a fresh
 four-phase run. A resumed run is diagnostic only. Inspect the screenshots and
 review signatures, source obligations and hardware evidence separately.
-The [RC4 results](docs/testing/RC4.md) are a local development checkpoint.
+Historical [RC4](docs/testing/RC4.md) and [RC5](docs/testing/RC5.md) reports
+use schema 1. Schema 2 additionally measures the on-demand control center and
+runs one real upgrade in a disconnected network namespace in the disposable
+guest. It checks the journal, unchanged package list, read-only snapshot and
+blocked retry. Recovery must restore that exact snapshot; the next disk boot
+must recover the probe file and pass the Pacman database consistency check.
+This exercises a network failure before package installation, not power loss
+mid-write or rollback across kernel versions. See the [local bundle guide](site/README.md).

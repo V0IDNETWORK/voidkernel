@@ -45,7 +45,13 @@ def create(name):
     run(['sync'])
     run(['btrfs', 'subvolume', 'snapshot', '-r', '/', target])
     run(['btrfs', 'filesystem', 'sync', '/'])
+    require_readonly(target)
     return dict(snapshot=name, state='created_readonly', excluded=['home', 'logs', 'package cache', 'ESP'])
+
+
+def require_readonly(target):
+    if run(['btrfs', 'property', 'get', target, 'ro'], capture=True).strip() != 'ro=true':
+        raise RuntimeError('expected a read-only Btrfs system snapshot')
 
 
 def exchange(first, second):
@@ -93,6 +99,7 @@ def restore(disk, name, confirmation=None):
             raise ValueError('snapshot does not belong to this filesystem')
         # Both root paths must be genuine subvolumes, not normal directories or symlinks.
         run(['btrfs', 'subvolume', 'show', source], capture=True)
+        require_readonly(source)
         run(['btrfs', 'subvolume', 'show', top / '@'], capture=True)
         staged = top / ('@before-restore-' + uuid.uuid4().hex)
         run(['btrfs', 'subvolume', 'snapshot', source, staged])

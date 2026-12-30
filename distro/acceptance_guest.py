@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import pwd
+import re
 import socket
 import statistics
 import subprocess
@@ -81,6 +82,39 @@ def metrics():
         command_launch=launches, uptime_seconds=float(Path('/proc/uptime').read_text().split()[0]))
 
 
+def failed_upgrade():
+    """Withhold networking from one real Pacman invocation in the disposable VM."""
+    qa_disk()
+    journal = Path('/var/lib/void-vpm')
+    previous = set(journal.glob('*.json'))
+    snapshots = set(Path('/.snapshots').glob('pre-update-*'))
+    packages = command(['pacman', '-Q'])
+    probe = Path('/etc/void-recovery-probe')
+    probe.write_text('before failed upgrade\n')
+    result = subprocess.run(['unshare', '--net', '--', 'vpk', 'upgrade'], input='y\n'*8,
+                            text=True, capture_output=True, timeout=240, check=False)
+    new = set(journal.glob('*.json')) - previous
+    if result.returncode != 2 or len(new) != 1:
+        raise RuntimeError('expected one failed offline upgrade transaction')
+    record = json.loads(new.pop().read_text())
+    name = record['rollback']['snapshot']
+    snapshot = Path('/.snapshots') / name
+    if (record['state'] != 'failed' or not record['recovery_required'] or record['action'] != 'upgrade'
+            or record['error'] != 'command failed: pacman' or not re.fullmatch('pre-update-[0-9a-f]{32}', name)
+            or set(Path('/.snapshots').glob('pre-update-*')) - snapshots != {snapshot}
+            or command(['btrfs','property','get',str(snapshot),'ro']).strip() != 'ro=true'
+            or command(['pacman', '-Q']) != packages
+            or (snapshot/'etc/void-recovery-probe').read_bytes() != probe.read_bytes()):
+        raise RuntimeError('offline failure did not preserve the expected state')
+    probe.write_text('after failed upgrade\n')
+    retry = subprocess.run(['vpk', 'update'], input='', text=True, capture_output=True, timeout=90, check=False)
+    if (retry.returncode != 2 or 'requires reconciliation' not in retry.stderr
+            or set(Path('/.snapshots').glob('pre-update-*')) != snapshots | {snapshot}
+            or json.loads(command(['vpk','doctor']))['native_recovery_required'] != [record['id']]):
+        raise RuntimeError('follow-up changes were not blocked')
+    return dict(snapshot=name, pacman_failed=True, inventory_preserved=True, retry_blocked=True)
+
+
 def main():
     phase = sys.argv[1]
     report = dict(phase=phase, recorded_utc=datetime.now(timezone.utc).isoformat(), checks=[], passed=False)
@@ -115,9 +149,12 @@ def main():
     elif phase == 'restore':
         import void_recovery
         disk = qa_disk()
-        preview = void_recovery.restore(disk, 'acceptance')
+        snapshot = sys.argv[2]
+        if not re.fullmatch('pre-update-[0-9a-f]{32}', snapshot):
+            raise RuntimeError('expected the failed upgrade snapshot from this run')
+        preview = void_recovery.restore(disk, snapshot)
         print('VOID_QA:REVIEWED_RESTORE_PLAN '+json.dumps(preview), flush=True)
-        check('offline_restore', lambda:void_recovery.restore(disk, 'acceptance', preview['confirmation']))
+        check('offline_restore', lambda:void_recovery.restore(disk, snapshot, preview['confirmation']))
     else:
         check('desktop_wayland', lambda:desktop(username))
         time.sleep(20)
@@ -257,8 +294,11 @@ def main():
             def collection_lifecycle():
                 before = set(command(['pacman','-Qq']).splitlines())
                 info = json.loads(command(['vpk','profile','info','daily']))
-                if 'system.base' not in info['collections']:
-                    raise RuntimeError('daily profile lacks shared core')
+                status = json.loads(command(['runuser','-u',username,'--','vpk','profile','status','daily']))
+                if ('system.base' not in info['collections'] or status['desired'] != info['packages']
+                        or status['ownership'] != {'status':'private'}
+                        or set(status['missing']) != set(info['packages']) - before):
+                    raise RuntimeError('daily status differs from package inventory or discloses ownership')
                 actions = []
                 for action in ('install','remove'):
                     completed = subprocess.run(['vpk','collection',action,'security.integrity'],
@@ -269,7 +309,12 @@ def main():
                         if 'tree' in before or 'tree' not in command(['tree','--version']):
                             raise RuntimeError('collection failed to install a new runnable program')
                         command(['vpk','verify','tree'])
-                    actions.append(dict(action=action,exit_code=completed.returncode))
+                    status = json.loads(command(['vpk','collection','status','security.integrity']))
+                    owned = status['ownership']['acquired']
+                    if (owned != (['tree'] if action == 'install' else [])
+                            or ('tree' in status['installed']) != (action == 'install')):
+                        raise RuntimeError('collection ownership or installed package mismatch')
+                    actions.append(dict(action=action,exit_code=completed.returncode,acquired=owned))
                 after = set(command(['pacman','-Qq']).splitlines())
                 if before != after:
                     raise RuntimeError('collection cycle altered pre-existing package inventory')
@@ -288,13 +333,17 @@ def main():
                     raise RuntimeError('snapshot did not preserve the original file')
                 return created
             check('snapshot_capture_and_independence', snapshots)
+            check('failed_upgrade_recovery_point', failed_upgrade)
         if phase == 'recovered':
             def restored_file():
-                if Path('/etc/void-recovery-probe').read_text() != 'before snapshot\n':
+                if Path('/etc/void-recovery-probe').read_text() != 'before failed upgrade\n':
                     raise RuntimeError('restored system did not recover the original file')
+                if json.loads(command(['vpk','doctor']))['native_recovery_required']:
+                    raise RuntimeError('restored root inherited unresolved package records')
+                command(['pacman','-Dk'])
                 if 'archisobasedir=void' in Path('/proc/cmdline').read_text():
                     raise RuntimeError('booted live media instead of restored disk')
-                return dict(restored_file=True, live_kernel_commandline_absent=True)
+                return dict(restored_file=True, live_kernel_commandline_absent=True, package_database_ok=True)
             check('restored_system_boot_and_file', restored_file)
     report['passed'] = bool(report['checks']) and all(c['status']=='PASS' for c in report['checks'])
     print('VOID_QA:RESULT '+json.dumps(report), flush=True)

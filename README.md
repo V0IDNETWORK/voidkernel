@@ -17,7 +17,7 @@ This development tree is not a production-ready workstation or final release.
 | VOIDKERNEL x86_64 | BIOS/UEFI QEMU software framebuffer desktop, VOID logo, PS/2 input, movable windows, shell, RAMFS, device inventory and bounded x64 Ring 3 PE execution | volatile files; limited original Win32 samples; no Linux ABI, native networking or broad Windows compatibility |
 | VOIDKERNEL ARM64 | QEMU virt serial boot, DTB, memory/RAMFS checks, exception return and timer interrupts | flat-address port; no desktop/user-isolation parity or phone support |
 | VOIDKERNEL RISC-V 64 | QEMU virt/OpenSBI serial boot and port subsystem markers | no graphical or Linux userspace compatibility claim |
-| VOID OS Desktop | separate Arch-derived Linux target root with LTS kernel, Plasma/KWin/Wayland, Firefox, developer/network packages, VPM and Qt/QML source | RC4 passed virtual installation, graphical login, package and offline root restore checks; curated promotion and physical tests remain pending |
+| VOID OS Desktop | separate Arch-derived Linux target root with LTS kernel, Plasma/KWin/Wayland, Firefox, developer/network packages, VPM and Qt/QML source | RC5 passed virtual installation, desktop login, package and offline root restore checks. Curated promotion and physical tests remain pending. |
 | Shared Core | headless API/settings/event contracts, read-adapter dispatch, ten palettes, IANA timezone validation and regression tests | identity/sync, complete package/update APIs and mobile adapters remain future work |
 
 Fresh native build/boot checks, BIOS and UEFI GUI scenarios, host sanitizers,
@@ -26,9 +26,12 @@ includes real framebuffer images, QMP keyboard/mouse input and five original PE
 samples. The earlier concurrent-build GUI timeout was resolved by successful
 repeats. Final aggregate validation still requires the completed documentation
 and file review; retain the resulting artifact manifest as release evidence.
-RC4 opened a verified HTTPS page in Firefox in QEMU. This local development
-build is unsigned and not cleared for public release. See the
-[installation guide](INSTALL.md), [QA evidence](docs/testing/RC4.md),
+
+On 31 December 2026, the local Desktop RC5 image passed all 33 checks in a
+fresh QEMU installation and recovery run. Firefox loaded a verified HTTPS page
+after recovery. The image remains a local candidate pending release review.
+See the [RC5 results and package SBOM](docs/testing/RC5.md),
+[earlier RC4 results](docs/testing/RC4.md), [installation guide](INSTALL.md),
 [build instructions](BUILD.md), [package manager](PACKAGE_MANAGER.md),
 [performance measurements](PERFORMANCE.md), [driver limits](DRIVER_SUPPORT.md)
 and [offline website](site/README.md).
