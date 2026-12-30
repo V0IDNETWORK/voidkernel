@@ -13,6 +13,13 @@ typedef struct {
     uint32_t type;
 } boot_region_t;
 typedef struct {
+    uint64_t address;
+    uint32_t pitch, width, height;
+    uint8_t red, green, blue;
+    bool valid;
+} boot_framebuffer_t;
+typedef struct {
+    boot_framebuffer_t framebuffer;
     boot_region_t regions[BOOT_MAX_REGIONS];
     boot_region_t reserved[BOOT_MAX_RESERVED];
     size_t region_count;

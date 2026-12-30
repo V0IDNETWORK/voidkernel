@@ -32,7 +32,7 @@ def main() -> None:
     evidence.mkdir(exist_ok=True)
     report = {"recorded_utc": datetime.now(timezone.utc).isoformat(),
               "host": platform.platform(), "architectures": list(arches),
-              "scope": "QEMU bootstrap images; no complete application OS or physical device claim",
+              "scope": "Native research kernel: x64 GUI/RAMFS/limited PE; ARM64 and RISC-V flat-address virt ports; no physical hardware claim",
               "validated": args.validate, "passed": False, "checks": [], "artifacts": []}
 
     def save() -> None:
@@ -82,6 +82,15 @@ def main() -> None:
                 suffix = "bin" if arch == "aarch64" else "elf"
                 run(f"boot-{arch}", [*base, "--kernel", f"{directory}/voidkernel.{suffix}"], 45)
     if args.validate:
+        run("void-core", [sys.executable, "tests/test_voidcore.py"])
+        run("vpm-policy", [sys.executable, "tests/test_vpm.py"])
+        run("vpk-collections", [sys.executable, "tests/test_vpk.py"])
+        run("installer-safety", [sys.executable, "tests/test_installer.py"])
+        if "x86_64" in arches:
+            for firmware in ("bios", "uefi"):
+                run(f"gui-{firmware}", [sys.executable, "tests/gui_test.py", "--iso",
+                    str((output / "x86_64/voidkernel.iso").relative_to(root)), "--firmware", firmware,
+                    "--output", str((output / "gui-test").relative_to(root))], 120)
         run("host-sanitizers", [sys.executable, "tests/run_host_tests.py"])
         run("static-analysis", ["make", "static-analysis"])
         run("parser-fuzz", ["make", "fuzz"])

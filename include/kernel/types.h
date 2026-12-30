@@ -24,6 +24,7 @@ typedef _Bool bool;
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
+#define UINT32_MAX __UINT32_MAX__
 #define UINT64_MAX __UINT64_MAX__
 #define SIZE_MAX __SIZE_MAX__
 typedef int32_t status_t;

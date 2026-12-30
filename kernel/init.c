@@ -13,6 +13,13 @@
 #include <drivers/vga.h>
 #include <drivers/timer.h>
 #include <drivers/keyboard.h>
+#include <drivers/display.h>
+#include <drivers/mouse.h>
+#include <kernel/desktop.h>
+#include <mm/heap.h>
+#include <fs/ramfs.h>
+#include <proc/user.h>
+#include <drivers/pci.h>
 extern uint8_t __kernel_start[], __kernel_end[];
 static boot_info_t boot_info;
 
@@ -42,6 +49,13 @@ void kernel_init(uint64_t boot_data)
     status = pmm_init(&boot_info, PMM_BOOTSTRAP_LIMIT);
     if (status != STATUS_OK) { PANIC("No safe bootstrap RAM: %d", status); }
     vmm_init(); /* Adopts existing supervisor-only identity map; not isolation. */
+    phys_addr_t heap = pmm_alloc_frames(1024);
+    if (!heap || heap_init((void *)heap, 1024 * PAGE_SIZE) != STATUS_OK) { PANIC("Cannot initialize heap"); }
+    ramfs_init();
+    user_runtime_init();
+    pci_scan();
+    KLOG_INFO("VOIDKERNEL:PCI_OK devices=%lu", (uint64_t)pci_count());
+    if (display_init(&boot_info.framebuffer)) { desktop_splash(); }
     pmm_stats_t stats;
     pmm_get_stats(&stats);
     KLOG_INFO("PMM usable=%lu KiB free=%lu KiB mapped_limit=%lu MiB",
@@ -51,7 +65,12 @@ void kernel_init(uint64_t boot_data)
               (uint64_t)__kernel_end, (uint64_t)__kernel_end - (uint64_t)__kernel_start);
     timer_init(); /* Sole owner of IRQ0. Scheduler prototype is not activated. */
     keyboard_init();
+    canvas_t *screen = display_canvas();
+    bool pointer = screen && mouse_init(screen->width, screen->height);
+    KLOG_INFO("VOIDKERNEL:MOUSE_%s", pointer ? "READY" : "UNAVAILABLE");
     KLOG_INFO("VOIDKERNEL:BOOT_READY arch=x86_64 firmware=%s",
               boot_info.efi ? "UEFI" : "BIOS");
     cpu_enable_interrupts();
 }
+
+const boot_info_t *kernel_boot_info(void) { return &boot_info; }

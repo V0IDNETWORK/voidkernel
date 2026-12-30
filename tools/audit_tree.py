@@ -23,8 +23,12 @@ def main() -> None:
     entries, failures = [], []
     for base, directories, names in os.walk(root):
         directories[:] = sorted(name for name in directories
-            if name not in {".git", "__pycache__"} and not (Path(base) == root and name == "build"))
+            if name not in {".git", "__pycache__"} and not (Path(base) == root and name in {"build", "youtube", "output", ".playwright-cli"}))
         for name in sorted(names):
+            if name.lower().startswith("codex-session-") and name.lower().endswith(".md"):
+                continue
+            if name.lower().startswith('.env') or Path(name).suffix.lower() in {'.key','.p12','.pem','.pfx'}:
+                continue
             path = Path(base) / name
             content = path.read_bytes()
             relative = path.relative_to(root).as_posix()
@@ -67,7 +71,7 @@ def main() -> None:
             except (UnicodeError, SyntaxError, ValueError) as error:
                 failures.append({"path": relative, "issue": str(error)})
     report = {"recorded_utc": datetime.now(timezone.utc).isoformat(),
-              "scope": "All project files; generated build cache, .git and Python bytecode excluded",
+              "scope": "Project files excluding build, local media, browser output, .git, session exports, private environment/key files and bytecode",
               "limitations": "Format/link checks and inventory do not prove runtime correctness; see build and QEMU evidence",
               "files": entries, "counts": dict(Counter(Path(item["path"]).suffix or "[no extension]" for item in entries)),
               "passed": not failures, "failures": failures}

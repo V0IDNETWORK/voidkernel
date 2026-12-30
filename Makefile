@@ -37,9 +37,10 @@ ARCH_FLAGS := -m64 -march=x86-64 -mcmodel=small -mno-red-zone -mno-mmx -mno-sse 
 LINK_SCRIPT := linker.ld
 C_SRCS := kernel/main.c kernel/init.c kernel/log.c kernel/panic.c kernel/boot_info.c \
     arch/x86_64/cpu/gdt.c arch/x86_64/cpu/idt.c arch/x86_64/cpu/isr.c \
-    mm/pmm.c mm/vmm.c drivers/serial/serial.c drivers/vga/vga.c \
-    drivers/timer/timer.c drivers/keyboard/keyboard.c lib/string.c lib/stdio.c
-ASM_SRCS := arch/x86_64/boot/boot.asm arch/x86_64/cpu/gdt.asm arch/x86_64/cpu/isr.asm
+    mm/pmm.c mm/vmm.c mm/heap.c fs/ramfs.c kernel/pe.c proc/user.c drivers/serial/serial.c drivers/vga/vga.c \
+    drivers/timer/timer.c drivers/keyboard/keyboard.c drivers/mouse/mouse.c drivers/pci/pci.c drivers/device.c \
+    drivers/display/display.c drivers/display/canvas.c kernel/desktop.c lib/string.c lib/stdio.c
+ASM_SRCS := arch/x86_64/boot/boot.asm arch/x86_64/cpu/gdt.asm arch/x86_64/cpu/isr.asm arch/x86_64/cpu/user.asm
 ASM_OBJS := $(addprefix $(BUILD_DIR)/,$(addsuffix .o,$(ASM_SRCS)))
 LDEMULATION := elf_x86_64
 else ifeq ($(ARCH),aarch64)
@@ -48,8 +49,8 @@ $(error ARM64 currently requires TOOLCHAIN=llvm)
 endif
 ARCH_FLAGS := -march=armv8-a -mgeneral-regs-only -mstrict-align
 LINK_SCRIPT := arch/aarch64/linker.ld
-C_SRCS := arch/aarch64/main.c lib/string.c
-ASM_OBJS := $(BUILD_DIR)/arch/aarch64/boot/entry.S.o
+C_SRCS := arch/aarch64/main.c arch/common/virt.c kernel/fdt.c mm/heap.c fs/ramfs.c lib/string.c
+ASM_OBJS := $(BUILD_DIR)/arch/aarch64/boot/entry.S.o $(BUILD_DIR)/arch/aarch64/vectors.S.o
 LDEMULATION := aarch64elf
 all: $(BUILD_DIR)/voidkernel.bin
 $(BUILD_DIR)/voidkernel.bin: $(KERNEL)
@@ -60,8 +61,8 @@ $(error RISC-V currently requires TOOLCHAIN=llvm)
 endif
 ARCH_FLAGS := -march=rv64imac_zicsr_zifencei -mabi=lp64 -mcmodel=medany -mno-relax
 LINK_SCRIPT := arch/riscv64/linker.ld
-C_SRCS := arch/riscv64/main.c lib/string.c
-ASM_OBJS := $(BUILD_DIR)/arch/riscv64/boot/entry.S.o
+C_SRCS := arch/riscv64/main.c arch/common/virt.c kernel/fdt.c mm/heap.c fs/ramfs.c lib/string.c
+ASM_OBJS := $(BUILD_DIR)/arch/riscv64/boot/entry.S.o $(BUILD_DIR)/arch/riscv64/vectors.S.o
 LDEMULATION := elf64lriscv
 all: $(BUILD_DIR)/voidkernel.bin
 $(BUILD_DIR)/voidkernel.bin: $(KERNEL)
@@ -73,6 +74,15 @@ endif
 CFLAGS := $(TARGET_FLAGS) $(COMMON_FLAGS) $(ARCH_FLAGS)
 C_OBJS := $(addprefix $(BUILD_DIR)/,$(addsuffix .o,$(C_SRCS)))
 OBJS := $(ASM_OBJS) $(C_OBJS)
+ifeq ($(ARCH),x86_64)
+OBJS += $(BUILD_DIR)/apps/embedded.o
+WINAPP_DIR := $(BUILD_DIR)/winapps
+$(WINAPP_DIR)/.stamp: $(wildcard apps/win32/*) tools/build_winapps.py
+	$(PYTHON) tools/build_winapps.py --output $(WINAPP_DIR)
+$(BUILD_DIR)/apps/embedded.o: $(WINAPP_DIR)/.stamp
+	@mkdir -p $(dir $@)
+	$(NASM) -f elf64 -o $@ $(WINAPP_DIR)/embedded.asm
+endif
 PROTOTYPES := kernel/elf.c proc/process.c sched/scheduler.c sys/syscall.c fs/vfs.c \
     net/net.c lib/mem.c drivers/framebuffer/framebuffer.c \
     arch/x86_64/cpu/smp.c arch/x86_64/mm/paging.c
@@ -164,6 +174,14 @@ fuzz:
 	    lib/string.c -o build/fuzz/boot_info
 	$(PYTHON) tools/seed_fuzz.py
 	build/fuzz/boot_info -seed=1 -runs=10000 -max_len=4096 -timeout=2 -rss_limit_mb=512 build/fuzz/corpus
+	$(PYTHON) tools/build_winapps.py --output build/fuzz/winapps
+	$(PYTHON) tools/seed_format_fuzz.py
+	clang -std=gnu17 -g -O1 -fsanitize=fuzzer,address,undefined -fno-builtin \
+	    -DVOIDKERNEL_HOST_TEST -Iinclude tests/fuzz_pe.c kernel/pe.c lib/string.c -o build/fuzz/pe
+	build/fuzz/pe -seed=1 -runs=10000 -max_len=65536 -timeout=2 -rss_limit_mb=512 build/fuzz/pe-corpus
+	clang -std=gnu17 -g -O1 -fsanitize=fuzzer,address,undefined -fno-builtin \
+	    -DVOIDKERNEL_HOST_TEST -Iinclude tests/fuzz_fdt.c kernel/fdt.c lib/string.c -o build/fuzz/fdt
+	build/fuzz/fdt -seed=1 -runs=10000 -max_len=65536 -timeout=2 -rss_limit_mb=512 build/fuzz/fdt-corpus
 clean:
 	$(PYTHON) tools/clean_build.py $(BUILD_DIR)
 help:

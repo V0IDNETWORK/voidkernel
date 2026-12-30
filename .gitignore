@@ -1,5 +1,5 @@
 # =============================================================================
-# .gitignore — VoidKernel
+# .gitignore â€” VoidKernel
 # =============================================================================
 
 # Build output directory
@@ -69,3 +69,14 @@ __pycache__/
 # Backup files
 *.bak
 *.backup
+
+# Preserve local conversation exports without publishing private session material.
+codex-session-*.md
+.env
+.env.local
+*.key
+
+# Local production footage, audio, and third-party editing binaries
+/youtube/
+/output/playwright/
+/.playwright-cli/

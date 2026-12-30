@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06080a">
+<title>VOID OS — V0IDNETWORK</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="void.css">
+<script>const media = null;</script>
+<script defer src="void.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-fa="پرش به محتوا">Skip to content</a>
+<header class="wrap">
+ <a href="#main" class="brand" dir="ltr"><img src="mark.svg" width="33" height="33" alt="">V0IDNETWORK</a>
+ <nav><a href="#desktop" data-fa="دسکتاپ">Desktop</a><a href="#kernel" data-fa="کرنل">Kernel</a><a href="#download" data-fa="دانلودها">Downloads</a></nav>
+ <button id="lang" lang="fa">فارسی</button>
+</header>
+<main id="main">
+ <section class="hero wrap">
+  <div class="copy">
+   <p class="mono status" data-fa="نسخهٔ توسعه برای ماشین مجازی">Development image for virtual machines</p>
+   <h1 dir="ltr">VOID OS</h1>
+   <p class="intro" data-fa="یک میزکار لینوکسی برای توسعه و مدیریت سیستم، با دسکتاپ پلاسما، ابزارهای اختصاصی VOID و یک کرنل مستقل در مسیر پژوهش.">A Linux workstation for developers and system builders. Plasma on Wayland, tools by VOID, and an independent kernel in development.</p>
+   <div class="actions"><a class="primary" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-fa="دریافت ISO">Get the ISO</span></a><a class="secondary" href="https://github.com/V0IDNETWORK/voidkernel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg><span data-fa="مخزن گیت‌هاب">GitHub repo</span></a></div>
+  </div>
+  <div class="orbit" aria-hidden="true"><canvas width="1160" height="1080"></canvas><img src="mark.svg" alt=""></div>
+ </section>
+ <section class="product wrap" id="desktop">
+  <div><h2 data-fa="دسکتاپ VOID">VOID Desktop</h2>
+  <p data-fa="نسخهٔ x86_64 از لینوکس LTS و بسته‌های آرچ استفاده می‌کند. کنترل‌سنتر VOID Glass را برای دیدن مصرف پردازنده و حافظه، بررسی شبکه و انتخاب ظاهر برنامه باز کنید.">The x86_64 image uses Linux LTS and Arch packages. Open VOID Glass to check CPU and memory use, inspect network settings or change the app’s appearance.</p>
+  <p data-fa="با vpk می‌توانید بسته‌ها را در همان سیستم مدیریت کنید. پیش از نصب، محتویات هر پروفایل را ببینید.">Manage packages on the same system with vpk. Inspect a profile before installing it.</p>
+  <label for="profile" data-fa="نمایش دستور بررسی پروفایل">Profile inspection command</label>
+  <select id="profile" dir="ltr"><option>daily</option><option>developer</option><option>security</option><option>minimal</option></select>
+  <pre dir="ltr"><code>vpk profile info <span id="group">daily</span></code></pre></div>
+  <figure hidden id="glass"><a><img alt="VOID Glass · QEMU" loading="lazy"></a><figcaption data-fa="کنترل‌سنتر در سیستم نصب‌شده در QEMU">Control Center on the installed system in QEMU</figcaption></figure>
+ </section>
+ <section class="product wrap" id="kernel">
+  <div><h2 dir="ltr">VOIDKERNEL</h2>
+  <p data-fa="کرنل مستقل VOID مسیر پژوهشی جداگانه‌ای دارد. نسخهٔ x86_64 دسکتاپ و ترمینال گرافیکی خودش را دارد و فایل‌ها در حافظهٔ موقت نگهداری می‌شوند. نسخه‌های ARM64 و RISC-V از کنسول سریال استفاده می‌کنند.">The independent research kernel has its own x86_64 graphical desktop and terminal with files held in RAM. ARM64 and RISC-V use serial consoles.</p>
+  <p data-fa="برای اجرای فایرفاکس و برنامه‌های لینوکس، از ISO دسکتاپ استفاده کنید.">Use the desktop ISO for Firefox and Linux applications.</p>
+  <a href="https://github.com/V0IDNETWORK/voidkernel" class="textlink" dir="ltr">V0IDNETWORK / voidkernel ↗</a></div>
+  <figure hidden id="native"><a><img alt="VOIDKERNEL x86_64 UEFI · QEMU" loading="lazy"></a><figcaption data-fa="ترمینال بومی کرنل در QEMU با UEFI">Native kernel terminal in QEMU with UEFI</figcaption></figure>
+ </section>
+ <section class="wrap download" id="download">
+  <h2 data-fa="دانلودها">Downloads</h2>
+  <p id="missing" data-fa="فایل‌های محلی به این صفحه پیوست نشده‌اند. کد منتشرشده را در مخزن پروژه ببینید.">Local build files are not attached to this page. Visit the project repository for published source.</p>
+  <div id="bundle" hidden>
+   <p class="mono status" id="id" dir="ltr"></p>
+   <p data-fa="این نسخهٔ آزمایشی محلی امضای انتشار ندارد. فقط در ماشین مجازی با دیسک خالی استفاده کنید. نصب همهٔ پارتیشن‌های دیسک انتخابی را پاک می‌کند.">Unsigned local development build. Use a disposable VM and an empty disk. Installation erases every partition on the selected disk.</p>
+   <div class="actions"><a id="iso" class="primary" download><span data-fa="دانلود ISO">Download ISO</span> <span dir="ltr" id="size"></span></a>
+   <a id="zip" class="secondary" download data-fa="سورس همین نسخه (ZIP)">Build source (ZIP)</a></div>
+   <div class="hash"><a class="textlink" href="downloads/SHA256SUMS.txt" download>SHA-256</a><code id="digest" dir="ltr"></code><button id="copy" data-fa="کپی هش">Copy hash</button></div>
+   <span id="msg" role="status"></span>
+   <details><summary data-fa="مراحل نصب در ماشین مجازی">Install in a virtual machine</summary>
+   <ol><li data-fa="یک ماشین x86_64 با دو پردازندهٔ مجازی، ۲۳۰۴ مگابایت حافظه و دیسک خالی ۲۰ گیگابایتی بسازید. ISO را به درایو نوری وصل و از آن بوت کنید.">Create an x86_64 VM with two virtual CPUs, 2304 MiB of RAM and a blank 20 GiB disk. Boot from the ISO.</li>
+   <li data-fa="در محیط زنده، کنسول را باز کنید و این دستور را اجرا کنید. رمز حساب زنده void-live است.">Open Konsole in the live desktop and run the command below. The live password is void-live.</li></ol>
+   <pre dir="ltr">sudo void-install wizard</pre>
+   <p data-fa="شناسه و ظرفیت دیسک را بررسی کنید. تنها در صورت اطمینان، عبارت پاک‌سازی را وارد کنید و برای حساب جدید رمز بگذارید. پس از موفقیت، ISO را جدا کنید و از دیسک بوت کنید.">Check the disk identity and size. Only confirm the erase phrase if they match the empty virtual disk. Set a new password. After successful installation, detach the ISO and boot from disk.</p>
+   <a class="textlink" href="downloads/INSTALL.md" download data-fa="راهنمای نصب و بازیابی">Installation and recovery guide</a></details>
+   <details><summary data-fa="نتایج آزمون همین ISO">Checks on this ISO</summary><p data-fa="نتایج مربوط به QEMU هستند. سخت‌افزار فیزیکی و Secure Boot تأیید نشده‌اند.">QEMU results only. Physical hardware and Secure Boot remain unverified.</p><ul id="checks" dir="ltr"></ul><a class="textlink" href="downloads/checks.json" download data-fa="دریافت نتایج آزمون">Download check results</a></details>
+  </div>
+ </section>
+</main>
+<footer class="wrap"><span dir="ltr">VOID OS &nbsp;/&nbsp; V0IDNETWORK</span><a href="#main" data-fa="بازگشت به بالا ↑">Back to top ↑</a></footer>
+</body></html>

@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "scope": "Curated collection definitions; availability and execution require target checks. No installed-tool claim follows from membership.",
+  "collections": {
+    "system.base": {
+      "title": "System essentials",
+      "packages": [
+        "sudo",
+        "python",
+        "curl",
+        "iproute2",
+        "nftables"
+      ],
+      "removable": false
+    },
+    "desktop.plasma": {
+      "title": "Plasma Wayland desktop",
+      "packages": [
+        "plasma-desktop",
+        "plasma-workspace",
+        "kwin",
+        "konsole",
+        "dolphin",
+        "sddm"
+      ],
+      "removable": false
+    },
+    "development.base": {
+      "title": "C/C++ and Python development",
+      "packages": [
+        "gcc",
+        "clang",
+        "gdb",
+        "cmake",
+        "ninja",
+        "make",
+        "git",
+        "python",
+        "neovim"
+      ],
+      "removable": true
+    },
+    "network.diagnostics": {
+      "title": "Local network configuration",
+      "packages": [
+        "iproute2",
+        "networkmanager",
+        "ethtool"
+      ],
+      "removable": true
+    },
+    "security.integrity": {
+      "title": "Local file inventory and checksums",
+      "packages": [
+        "coreutils",
+        "tree"
+      ],
+      "removable": true
+    },
+    "security.forensics": {
+      "title": "Forensics and file inspection",
+      "packages": [
+        "sleuthkit",
+        "yara",
+        "perl-image-exiftool"
+      ],
+      "removable": true
+    },
+    "security.privacy": {
+      "title": "File signing and encryption",
+      "packages": [
+        "gnupg"
+      ],
+      "removable": true
+    },
+    "development.containers": {
+      "title": "On-demand containers",
+      "packages": [
+        "podman",
+        "buildah",
+        "skopeo"
+      ],
+      "removable": true
+    }
+  },
+  "profiles": {
+    "daily": {
+      "title": "VOID Daily",
+      "collections": [
+        "system.base",
+        "desktop.plasma",
+        "development.base",
+        "network.diagnostics"
+      ]
+    },
+    "security": {
+      "title": "VOID Security",
+      "collections": [
+        "system.base",
+        "desktop.plasma",
+        "development.base",
+        "network.diagnostics",
+        "security.integrity",
+        "security.forensics",
+        "security.privacy"
+      ]
+    },
+    "developer": {
+      "title": "VOID Developer",
+      "collections": [
+        "system.base",
+        "desktop.plasma",
+        "development.base",
+        "network.diagnostics",
+        "development.containers"
+      ]
+    },
+    "minimal": {
+      "title": "VOID Minimal",
+      "collections": [
+        "system.base",
+        "network.diagnostics"
+      ]
+    }
+  },
+  "limits": [
+    "Profiles select packages on the current shared Linux root; they do not yet create minimized ISO variants.",
+    "No service is enabled by the collection manager.",
+    "Removal preserves pre-existing packages and uses non-cascading dependency checks.",
+    "Password cracking, cryptanalysis and exploitation automation are outside these collections."
+  ]
+}

@@ -1,23 +1,47 @@
-# VOIDKERNEL
+# VOID OS / VOIDKERNEL
 
-An independently engineered operating-system project by **V0IDNETWORK**,
-developed with AI assistance. The destination is one secure, efficient
-platform for desktop, laptop, tablet and smartphone experiences.
+An operating-system project by **V0IDNETWORK**, developed with AI assistance.
+VOID OS Desktop and the independent VOIDKERNEL research kernel are separate,
+preserved tracks in this repository.
 
-The current deliverable is a tested bootstrap foundation, not a complete OS.
-x86_64 boots in QEMU through BIOS and UEFI/GRUB; an independent ARM64 QEMU
-virt image reaches serial boot, and RISC-V 64 boots through OpenSBI on QEMU virt.
-There is no verified physical device, user
-application runtime, persistent filesystem, network stack or graphical system.
+> VOID OS is Desktop-first today, but Mobile-ready by architecture from day one.
 
-## Build and verify
+Desktop work prioritizes laptops, PCs and workstations. Android and Linux Mobile
+remain future platforms with separate device integration; no phone is certified.
+This development tree is not a production-ready workstation or final release.
 
-Use Linux or Ubuntu under WSL. Install packages listed in
-[required toolchains](VOIDKERNEL_REQUIRED_TOOLCHAINS.md). LLVM bare-metal
-cross targets are the default; GNU C17 is explicit. MinGW is not a kernel
-cross compiler.
+## Current scope
 
-```sh
+| Track | Implemented and previously checked | Limits and pending acceptance |
+|---|---|---|
+| VOIDKERNEL x86_64 | BIOS/UEFI QEMU software framebuffer desktop, VOID logo, PS/2 input, movable windows, shell, RAMFS, device inventory and bounded x64 Ring 3 PE execution | volatile files; limited original Win32 samples; no Linux ABI, native networking or broad Windows compatibility |
+| VOIDKERNEL ARM64 | QEMU virt serial boot, DTB, memory/RAMFS checks, exception return and timer interrupts | flat-address port; no desktop/user-isolation parity or phone support |
+| VOIDKERNEL RISC-V 64 | QEMU virt/OpenSBI serial boot and port subsystem markers | no graphical or Linux userspace compatibility claim |
+| VOID OS Desktop | separate Arch-derived Linux target root with LTS kernel, Plasma/KWin/Wayland, Firefox, developer/network packages, VPM and Qt/QML source | RC4 passed virtual installation, graphical login, package and offline root restore checks; curated promotion and physical tests remain pending |
+| Shared Core | headless API/settings/event contracts, read-adapter dispatch, ten palettes, IANA timezone validation and regression tests | identity/sync, complete package/update APIs and mobile adapters remain future work |
+
+Fresh native build/boot checks, BIOS and UEFI GUI scenarios, host sanitizers,
+static analysis and three 10,000-input parser fuzz runs have passed. GUI evidence
+includes real framebuffer images, QMP keyboard/mouse input and five original PE
+samples. The earlier concurrent-build GUI timeout was resolved by successful
+repeats. Final aggregate validation still requires the completed documentation
+and file review; retain the resulting artifact manifest as release evidence.
+RC4 opened a verified HTTPS page in Firefox in QEMU. This local development
+build is unsigned and not cleared for public release. See the
+[installation guide](INSTALL.md), [QA evidence](docs/testing/RC4.md),
+[build instructions](BUILD.md), [package manager](PACKAGE_MANAGER.md),
+[performance measurements](PERFORMANCE.md), [driver limits](DRIVER_SUPPORT.md)
+and [offline website](site/README.md).
+
+## Build and verify the research kernel
+
+Use Linux or Ubuntu under WSL and the
+[required toolchains](VOIDKERNEL_REQUIRED_TOOLCHAINS.md). LLVM bare-metal targets
+are default, GNU C17 is explicit and MinGW is not a kernel cross compiler. Building
+embedded original PE samples also requires Clang, LLD and NASM. GUI host tests need
+Python Pillow.
+
+~~~sh
 make check
 make -j2 all prototypes
 make ARCH=aarch64 all
@@ -25,68 +49,66 @@ make ARCH=riscv64 all
 make test
 make static-analysis
 make fuzz
-```
+python3 -B tests/test_voidcore.py
+~~~
 
-`make run` opens the PC guest; `make run-uefi` uses separate OVMF pflash
-code/variables; `make ARCH=aarch64 run` starts the ARM64 raw image. Use
-`make debug` for a paused PC with GDB bound to 127.0.0.1:1234.
+Windows local build and run:
 
-```sh
-make TOOLCHAIN=gcc BUILD_DIR=build/gcc -j2 all prototypes
-make ARCH=aarch64 all
-python3 tests/boot_test.py --memory 2G
-python3 tests/boot_test.py --firmware uefi --memory 2G
-```
-
-Artifacts: `build/x86_64/voidkernel.elf`, `.iso`, `.map`;
-`build/aarch64/voidkernel.elf` and `.bin`; RISC-V under `build/riscv64/`; logs/JSON in
-`build/test-results/`. `make clean` removes only the current architecture
-build directory, preserving local audit/research records.
-
-## Windows local build and run
-
-```powershell
+~~~powershell
 .\Build-VOIDKERNEL.cmd -Validate
 .\Run-VOIDKERNEL.cmd
-```
+~~~
 
-Ubuntu/WSL builds all three implemented architectures on your computer.
-The default run opens the x86_64 QEMU window; ARM64/RISC-V use serial consoles.
-[Commands and architecture limits](docs/testing/LOCAL_BUILD.md).
+The launcher uses Ubuntu/WSL and opens the x86_64 QEMU window. ARM64/RISC-V use
+serial consoles. See [commands and limits](docs/testing/LOCAL_BUILD.md).
+For the current source, full validation is also available through:
 
-## Verified scope
+~~~sh
+python3 tools/build_local.py --validate
+make TOOLCHAIN=gcc BUILD_DIR=build/gcc -j2 all prototypes
+~~~
 
-- PC serial boot, GDT/IDT foundation, breakpoint return, PIT progress,
-  QMP-injected PS/2 echo, bounded boot-data parsing and frame allocation.
-- Host parser/allocator/string/format regressions under GCC and Clang
-  ASan/UBSan, seeded parser fuzzing, and explicit BIOS/UEFI/ARM boot assertions.
-- ARM64 image entry, BSS/stack, EL report, PL011 and DTB header check.
-- RISC-V 64 single-hart S-mode entry via OpenSBI, BSS/stack, NS16550, DTB header and idle.
+Default Make artifacts are below build/x86_64, build/aarch64 and build/riscv64;
+the local helper writes build/local. Use the exact ISO associated with a test's
+manifest. make run, run-uefi and architecture-specific run targets start QEMU;
+make debug pauses the PC guest with GDB on 127.0.0.1:1234. make clean affects only
+the selected architecture build directory.
 
-The PC PMM is temporarily capped below 1 GiB; booting a 2 GiB VM does not mean
-all memory is usable. PC identity mappings are still supervisor RWX, including
-null. User/syscall/ELF/scheduler/VFS/network/framebuffer prototypes compile
-separately and are excluded from the trusted boot link pending their gates.
+The PC PMM remains capped below 1 GiB. User PE mappings have separate address
+spaces and W^X checks, but supervisor identity mappings and legacy prototypes
+still need hardening. The original scheduler/ELF/VFS/network prototypes are not
+proof of a complete process model or production kernel.
 
-## Engineering documents
+## Linux desktop and architecture
 
-Start with [current state](VOIDKERNEL_CURRENT_STATE.md),
-[source audit](VOIDKERNEL_SOURCE_AUDIT.md),
-[architecture](VOIDKERNEL_MASTER_ARCHITECTURE.md),
+The Linux root/image scripts are under distro; the shared Core, Linux adapters,
+VPM and Qt/QML desktop code are under userland. Tools must be installed/tested in
+the target root and running guest, not merely in WSL. Ubuntu/Kali compatibility
+roots, keyrings and package databases stay separate from native Arch packages.
+Curated VOID Testing/Stable/Security channels are planned, not deployed services.
+
+Start with the [system architecture](docs/architecture/VOID_SYSTEM_ARCHITECTURE.md),
+[Core status](docs/architecture/VOID_CORE.md),
+[platform boundary](docs/architecture/PLATFORM_ABSTRACTION.md),
+[versioned API](docs/architecture/API_VERSIONING.md),
+[desktop acceptance plan](docs/roadmap/VOID_DESKTOP_IMPLEMENTATION_PLAN.md) and
+[future mobile roadmap](docs/roadmap/VOID_MOBILE_ROADMAP.md).
+
+Research-kernel background and earlier audit records remain available:
+[current state](VOIDKERNEL_CURRENT_STATE.md), [source audit](VOIDKERNEL_SOURCE_AUDIT.md),
+[master architecture](VOIDKERNEL_MASTER_ARCHITECTURE.md),
 [security audit](VOIDKERNEL_SECURITY_AUDIT.md),
 [verification](docs/testing/VERIFICATION.md) and
-[development roadmap](VOIDKERNEL_DEVELOPMENT_ROADMAP.md).
-The [documentation index](docs/README.md) covers mobile, hardware, performance,
-application compatibility, profiles, skills and all implementation specs.
+[development specifications](VOIDKERNEL_DEVELOPMENT_ROADMAP.md).
+Some older documents describe earlier checkpoints; the dated plan above records
+current track boundaries and outstanding gates. The [documentation index](docs/README.md)
+also covers hardware, performance, profiles, compatibility and implementation specs.
 
-The original 2025–2026 roadmap dates and checked feature lists did not establish
-verification. They are superseded by the explicit evidence/status records.
-The workspace was originally supplied without Git metadata. Existing upstream
-history is preserved when publishing this local build. Local original-source
-recovery material is under `build/audit/`; new results are recorded in
-[the local review](docs/testing/LOCAL_BUILD_2026-12-30.md).
+Previous calendar milestones and historical checked lists do not establish
+verification. Preserve upstream history and existing work; publish expanded
+artifacts only with current manifests, test results and explicit limitations.
 
-MIT-licensed source: [LICENSE](LICENSE).
-Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
-Security reports: [SECURITY.md](SECURITY.md).
-Project author: [V0IDNETWORK](https://github.com/V0IDNETWORK).
+Project source: [MIT license](LICENSE). Upstream kernels, distribution packages
+and dependencies retain their own licenses.
+[Contributing](CONTRIBUTING.md) · [Security reports](SECURITY.md) ·
+[V0IDNETWORK](https://github.com/V0IDNETWORK)

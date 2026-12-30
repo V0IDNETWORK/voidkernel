@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased - 2026-12-30 development checkpoint
+
+- Reviewed destructive installation plans, CLI wizard, BIOS/UEFI GRUB, installed accounts and offline Btrfs recovery.
+- Added vpk selections, package ownership tracking, signature policy checks, full update snapshots and on-demand Glass Control.
+- Added a four-phase QEMU harness, artifact preflight and local bilingual download site. See [RC4](docs/testing/RC4.md).
+
 All notable changes to VoidKernel are documented in this file.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).  
@@ -8,6 +14,32 @@ VoidKernel uses [Semantic Versioning](https://semver.org/).
 ---
 
 ## [Unreleased]
+
+### Desktop and compatibility development - 2026-12-30 (unreleased)
+
+- Added a native x86_64 software framebuffer desktop with the supplied VOID logo,
+  PS/2 mouse/keyboard, movable windows, shell, RAMFS tools, heap and device inventory.
+- Added bounded PE32+ x64 loading, original KERNEL32 API shims, separate Ring 3
+  address spaces, pointer checks and five original local Windows test programs.
+  This is a limited runtime, not general Windows application compatibility.
+- Extended ARM64 and RISC-V QEMU ports with DTB memory layout, RAMFS/memory probes,
+  exception handling and real timer interrupts; desktop parity remains pending.
+- Began the separate Linux LTS/Arch-derived Desktop track, target package root,
+  Plasma/Wayland integration, Qt/QML tools and VPM package-domain separation.
+  Installed target packages are not yet accepted guest application tests.
+- Added headless Core contracts/read dispatch, validated atomic preferences,
+  credential redaction, ten palette definitions and IANA timezone regression.
+- Recorded Desktop-first priorities, independent platform adapters, future AOSP
+  then Linux Mobile work and separate Redmi Note 9/POCO M3 reference gates.
+- Fresh native build/boot, BIOS/UEFI GUI, sanitizer/static and three 10,000-input
+  parser fuzz stages passed. Successful GUI repeats resolved an earlier timeout;
+  final aggregate documentation/file review remains a release gate. Linux ISO guest
+  acceptance, Firefox HTTPS, curated channels, recovery and hardware tests are pending.
+
+This entry describes unreleased source and specific evidence; it does not announce
+production readiness or an expanded published release. See the current
+[desktop plan](docs/roadmap/VOID_DESKTOP_IMPLEMENTATION_PLAN.md).
+
 
 ### Verified foundation repair — 2026-12-29
 - Repaired freestanding types, C/assembly object collisions, GDTR linkage,

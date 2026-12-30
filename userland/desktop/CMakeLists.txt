@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(void-effects LANGUAGES CXX)
+find_package(Qt6 REQUIRED COMPONENTS Gui)
+find_package(KF6WindowSystem REQUIRED)
+add_library(void-effects SHARED effects.cpp)
+target_compile_features(void-effects PRIVATE cxx_std_17)
+target_link_libraries(void-effects PRIVATE Qt6::Gui KF6::WindowSystem)
+install(TARGETS void-effects LIBRARY DESTINATION lib/void)

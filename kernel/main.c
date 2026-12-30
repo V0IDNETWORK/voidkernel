@@ -7,6 +7,8 @@
 #include <mm/vmm.h>
 #include <drivers/timer.h>
 #include <drivers/keyboard.h>
+#include <kernel/desktop.h>
+#include <proc/user.h>
 
 NORETURN void kernel_main(uint64_t boot_data)
 {
@@ -34,11 +36,7 @@ NORETURN void kernel_main(uint64_t boot_data)
     KLOG_INFO("VOIDKERNEL:EXCEPTION_OK");
     while (timer_get_ticks() < 3) { cpu_halt(); }
     KLOG_INFO("VOIDKERNEL:TIMER_OK ticks=%lu", timer_get_ticks());
-    klog_raw("VOIDKERNEL:IDLE_READY\nvoidkernel> ");
-    for (;;) {
-        char c = keyboard_getc();
-        char echo[] = {c, 0};
-        klog_raw(echo);
-        if (c == '\n') { klog_raw("voidkernel> "); }
-    }
+    user_selftest();
+    timer_sleep_ms(550);
+    desktop_run();
 }

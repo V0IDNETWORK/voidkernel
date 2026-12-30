@@ -49,7 +49,8 @@ def main() -> None:
             command += ["-machine", "pc", "-cpu", "qemu64", "-cdrom", args.iso]
             command += ["-qmp", f"unix:{qmp_path},server=on,wait=off"]
             required += ["VOIDKERNEL:PMM_OK", "VOIDKERNEL:VMM_GUARDS_OK", "VOIDKERNEL:EXCEPTION_OK",
-                         "VOIDKERNEL:TIMER_OK", f"firmware={args.firmware.upper()}"]
+                         "VOIDKERNEL:TIMER_OK", "VOIDKERNEL:PE_SELFTEST_OK samples=5",
+                         "VOIDKERNEL:GUI_READY", f"firmware={args.firmware.upper()}"]
             if args.firmware == "uefi":
                 variables = Path(directory) / "OVMF_VARS.fd"
                 shutil.copyfile(args.ovmf_vars, variables)
@@ -62,7 +63,9 @@ def main() -> None:
             command += ["-M", "virt", "-cpu", cpu, "-kernel", args.kernel]
             if args.arch == "riscv64":
                 command += ["-bios", "default"]
-            required += ["VOIDKERNEL:DTB_HEADER_OK"]
+            required += ["VOIDKERNEL:DTB_HEADER_OK", "VOIDKERNEL:DTB_LAYOUT_OK",
+                         "VOIDKERNEL:PORT_MEMORY_OK", "VOIDKERNEL:PORT_RAMFS_OK",
+                         "VOIDKERNEL:PORT_EXCEPTION_OK", "VOIDKERNEL:PORT_IRQ_OK"]
         start = time.monotonic()
         success = False
         text = ""

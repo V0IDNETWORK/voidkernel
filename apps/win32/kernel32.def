@@ -1,0 +1,15 @@
+LIBRARY KERNEL32.dll
+EXPORTS
+GetStdHandle
+WriteFile
+ExitProcess
+GetTickCount64
+Sleep
+GetCurrentProcessId
+CreateFileA
+ReadFile
+CloseHandle
+GetLastError
+LoadLibraryA
+GetProcAddress
+FreeLibrary

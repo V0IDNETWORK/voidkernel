@@ -90,6 +90,7 @@ static void keyboard_irq_handler(interrupt_frame_t *frame)
     (void)frame;
 
     /* Read scancode from PS/2 data port */
+    if ((inb(PS2_STATUS_PORT) & 0x21) != 1) { return; }
     uint8_t sc = inb(PS2_DATA_PORT);
 
     /* Handle extended prefix */

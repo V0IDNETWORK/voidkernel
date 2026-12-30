@@ -76,6 +76,15 @@ mb2_header_start:
     dd 12                               ; Size of this tag
     dd 2                                ; EGA text supported; console not required
 
+    ; --- Optional RGB framebuffer request; serial fallback remains usable ---
+    align 8
+    dw 5
+    dw 1
+    dd 20
+    dd 1024
+    dd 768
+    dd 32
+
     ; --- End tag (required) ---
     align 8
     dw 0                                ; Tag type: end

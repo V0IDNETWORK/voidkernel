@@ -33,7 +33,7 @@ static status_t parse(const uint8_t *data, size_t available, boot_info_t *out)
         (total & 7) || read32(data + 4) != 0) {
         return STATUS_INVALID;
     }
-    bool saw_map = false;
+    bool saw_map = false, saw_fb = false;
     for (size_t offset = 8; offset <= total - 8;) {
         const uint8_t *tag = data + offset;
         uint32_t type = read32(tag);
@@ -81,7 +81,30 @@ static status_t parse(const uint8_t *data, size_t available, boot_info_t *out)
             /* Active EFI boot services require a different memory lifecycle. */
             return STATUS_NOT_IMPL;
         } else if (type == 8) {
-            if (size < 32) { return STATUS_INVALID; }
+            if (saw_fb || size < 32) { return STATUS_INVALID; }
+            saw_fb = true;
+            if (tag[29] == 1) {
+                if (size < 38) { return STATUS_INVALID; }
+                uint64_t address = read64(tag + 8);
+                uint32_t pitch = read32(tag + 16), width = read32(tag + 20);
+                uint32_t height = read32(tag + 24);
+                uint64_t bytes = (uint64_t)pitch * height;
+                if (!address || address >= (1ULL << 52) || !bytes ||
+                    bytes > (1ULL << 52) - address) { return STATUS_INVALID; }
+                if (tag[28] == 32 && width >= 800 && width <= 2048 &&
+                    height >= 600 && height <= 1536 && pitch >= width * 4U &&
+                    pitch <= 16384 && !(pitch & 3U) && !(address & 3U) &&
+                    bytes <= 16U * 1024 * 1024 &&
+                    tag[33] == 8 && tag[35] == 8 && tag[37] == 8 &&
+                    tag[32] <= 24 && tag[34] <= 24 && tag[36] <= 24 &&
+                    !(tag[32] & 7) && !(tag[34] & 7) && !(tag[36] & 7) &&
+                    tag[32] != tag[34] && tag[32] != tag[36] && tag[34] != tag[36]) {
+                    out->framebuffer = (boot_framebuffer_t){address, pitch, width, height,
+                        tag[32], tag[34], tag[36], true};
+                    status_t status = boot_reserve(out, address, bytes);
+                    if (status != STATUS_OK) { return status; }
+                }
+            }
             out->text_console = tag[29] == 2 && read64(tag + 8) == 0xB8000 &&
                                 read32(tag + 20) == 80 && read32(tag + 24) == 25;
         }

@@ -13,7 +13,8 @@
 #include <hal/cpu.h>
 
 /** Global tick counter — incremented on every IRQ0 */
-static volatile uint64_t tick_count = 0;
+static volatile uint64_t tick_count = 0, idle_count = 0;
+static volatile bool is_idle;
 
 /**
  * @brief IRQ0 handler — called on every PIT tick
@@ -22,6 +23,7 @@ void timer_irq_handler(interrupt_frame_t *frame)
 {
     (void)frame;
     tick_count++;
+    if (is_idle) { ++idle_count; }
 }
 
 /**
@@ -63,3 +65,6 @@ void timer_sleep_ms(uint64_t ms)
         cpu_pause();
     }
 }
+
+uint64_t timer_idle_ticks(void) { return idle_count; }
+void timer_mark_idle(bool idle) { is_idle = idle; }

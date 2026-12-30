@@ -122,15 +122,18 @@ vmm_space_t *vmm_create_space(void)
 
     space->pml4_phys = pml4_phys;
 
-    /* Copy kernel PML4 entries (upper half) into this address space
-     * so that kernel mappings are accessible from all processes.
-     * Kernel uses entries 256-511 (higher canonical half). */
-    uint64_t *new_pml4    = (uint64_t *)pml4_phys;
+    /* This kernel lives in low memory. Give each process a private PDPT,
+     * sharing only the supervisor bootstrap RAM and framebuffer subtrees. */
+    uint64_t *new_pml4 = (uint64_t *)pml4_phys;
     uint64_t *kernel_pml4 = (uint64_t *)kernel_space.pml4_phys;
-
-    for (uint64_t i = 256; i < 512; i++) {
-        new_pml4[i] = kernel_pml4[i];
-    }
+    phys_addr_t pdpt_phys = alloc_table();
+    if (!pdpt_phys) { pmm_free_frame(pml4_phys); pmm_free_frame(space_phys); return NULL; }
+    new_pml4[0] = pdpt_phys | PTE_PRESENT | PTE_WRITABLE | PTE_USER;
+    uint64_t *new_pdpt = (uint64_t *)pdpt_phys;
+    uint64_t *kernel_pdpt = (uint64_t *)(kernel_pml4[0] & PTE_ADDR_MASK);
+    new_pdpt[0] = kernel_pdpt[0] & ~PTE_USER;
+    new_pdpt[1] = kernel_pdpt[1] & ~PTE_USER;
+    for (unsigned n = 256; n < 512; ++n) { new_pml4[n] = kernel_pml4[n]; }
 
     return space;
 }
@@ -152,6 +155,7 @@ void vmm_destroy_space(vmm_space_t *space)
         uint64_t *pdpt = (uint64_t *)(pml4[i4] & PTE_ADDR_MASK);
 
         for (uint64_t i3 = 0; i3 < 512; i3++) {
+            if (i4 == 0 && i3 < 2) { continue; } /* Shared kernel subtrees. */
             if (!(pdpt[i3] & PTE_PRESENT)) continue;
             if (pdpt[i3] & PTE_HUGE) {
                 /* 1GB page — no sub-tables */
@@ -195,6 +199,10 @@ void vmm_destroy_space(vmm_space_t *space)
 status_t vmm_map_page(vmm_space_t *space, virt_addr_t vaddr,
                        phys_addr_t paddr, uint64_t flags)
 {
+    if ((flags & PTE_USER) && (!space || space == &kernel_space || vaddr < 0x100000000ULL ||
+        vaddr >= 0x800000000000ULL || ((flags & PTE_WRITABLE) && !(flags & PTE_NO_EXEC)))) {
+        return STATUS_PERM;
+    }
     if (!IS_ALIGNED(vaddr, PAGE_SIZE) || !IS_ALIGNED(paddr, PAGE_SIZE)) {
         return STATUS_INVALID;
     }

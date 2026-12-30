@@ -193,6 +193,7 @@ typedef void (*interrupt_handler_t)(interrupt_frame_t *frame);
  * Loads the IDT via LIDT and enables hardware interrupts (STI).
  */
 void idt_init(void);
+uint64_t interrupt_count(unsigned vector);
 
 /**
  * @brief Register a C-level handler for a specific interrupt vector

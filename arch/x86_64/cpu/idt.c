@@ -22,6 +22,7 @@
 #include <arch/x86_64/idt.h>
 #include <arch/x86_64/gdt.h>
 #include <kernel/types.h>
+#include <proc/user.h>
 #include <arch/x86_64/io.h>
 #include <hal/cpu.h>
 
@@ -320,7 +321,7 @@ void idt_init(void)
      * Using a trap gate (does not clear IF) so the syscall can sleep
      * ------------------------------------------------------------------ */
     idt_set_gate(SYSCALL_VECTOR, (uint64_t)isr128,
-                 GDT_SELECTOR_KCODE, IST_NONE, make_trap_gate(0));
+                 GDT_SELECTOR_KCODE, IST_NONE, make_trap_gate(3));
 
     /* Spurious interrupt (vector 255) */
     idt_set_gate(255, (uint64_t)isr255, GDT_SELECTOR_KCODE, IST_NONE, kgate);
@@ -404,9 +405,15 @@ static const char *exception_names[32] = {
  *
  * @param frame  Pointer to the interrupt frame on the kernel stack
  */
+static volatile uint64_t counts[256];
+uint64_t interrupt_count(unsigned vector) { return vector < 256 ? counts[vector] : 0; }
 void interrupt_dispatch(interrupt_frame_t *frame)
 {
     uint64_t vector = frame->vector;
+    if (vector >= 256) { return; }
+    ++counts[vector];
+
+    if (vector < 32 && user_interrupt(frame)) { return; }
 
     /* Call registered C handler if one exists */
     if (handlers[vector] != NULL) {
@@ -417,6 +424,7 @@ void interrupt_dispatch(interrupt_frame_t *frame)
     if (vector >= (uint64_t)IRQ_BASE && vector < (uint64_t)(IRQ_BASE + IRQ_COUNT)) {
         uint8_t irq = (uint8_t)(vector - IRQ_BASE);
         pic_send_eoi(irq);
+        (void)user_interrupt(frame);
         return;
     }
 

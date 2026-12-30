@@ -43,6 +43,8 @@ void timer_init(void);
  * @return Tick count (increments at TIMER_HZ)
  */
 uint64_t timer_get_ticks(void);
+uint64_t timer_idle_ticks(void);
+void timer_mark_idle(bool idle);
 
 /**
  * @brief Get elapsed milliseconds since boot
