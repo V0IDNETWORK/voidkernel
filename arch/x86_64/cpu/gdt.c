@@ -36,7 +36,11 @@ static gdt_entry_t      gdt_table[GDT_ENTRY_COUNT] ALIGNED(16);
 static tss_t            boot_tss ALIGNED(16);
 
 /** The GDTR register value — passed to LGDT */
-static gdtr_t           gdtr;
+gdtr_t                  gdtr; /* Referenced by gdt.asm. */
+static uint8_t nmi_stack[16384] ALIGNED(16);
+static uint8_t df_stack[16384] ALIGNED(16);
+static uint8_t mce_stack[16384] ALIGNED(16);
+extern uint8_t kernel_stack_top[];
 
 /* ==========================================================================
  * Internal Helpers
@@ -96,8 +100,7 @@ static void gdt_install_tss(uint32_t gdt_index, tss_t *tss)
     desc->base_low    = (uint16_t)(base & 0xFFFF);
     desc->base_mid1   = (uint8_t)((base >> 16) & 0xFF);
     desc->access      = GDT_ACCESS_TSS;
-    desc->flags_limit = (uint8_t)((GDT_FLAG_GRANULARITY & 0xF0) |
-                                   ((limit >> 16) & 0x0F));
+    desc->flags_limit = (uint8_t)((limit >> 16) & 0x0F); /* Byte granularity. */
     desc->base_mid2   = (uint8_t)((base >> 24) & 0xFF);
 
     /* High 8 bytes: upper 32 bits of base, rest reserved */
@@ -185,7 +188,10 @@ void gdt_init(void)
     boot_tss.iopb_offset = (uint16_t)sizeof(tss_t);
 
     /* RSP0 will be set later by gdt_set_kernel_stack() */
-    boot_tss.rsp0 = 0;
+    boot_tss.rsp0 = (uint64_t)kernel_stack_top;
+    boot_tss.ist1 = (uint64_t)(nmi_stack + sizeof(nmi_stack));
+    boot_tss.ist2 = (uint64_t)(df_stack + sizeof(df_stack));
+    boot_tss.ist3 = (uint64_t)(mce_stack + sizeof(mce_stack));
 
     /* ------------------------------------------------------------------
      * Step 3: Install the TSS descriptor in GDT slots 5 and 6

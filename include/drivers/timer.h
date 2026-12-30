@@ -10,6 +10,7 @@
 #define DRIVERS_TIMER_H
 
 #include <kernel/types.h>
+#include <arch/x86_64/idt.h>
 
 /* PIT I/O ports */
 #define PIT_CH0_DATA    0x40    /**< Channel 0 data port (IRQ0 timer) */
@@ -63,6 +64,6 @@ void timer_sleep_ms(uint64_t ms);
  * @brief Timer IRQ handler — called from IDT on IRQ0
  * @param frame  Interrupt frame (unused but required by handler signature)
  */
-void timer_irq_handler(void *frame);
+void timer_irq_handler(interrupt_frame_t *frame);
 
 #endif /* DRIVERS_TIMER_H */

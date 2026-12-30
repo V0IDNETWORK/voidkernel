@@ -1,0 +1,367 @@
+[
+  {
+    "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+    "bytes": 1016,
+    "sha256": "837f2f3d45624fb4018a6f8631669135091e0ba971f364b480be3fa7fc3e1d5e"
+  },
+  {
+    "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+    "bytes": 1112,
+    "sha256": "0d9441c99a77fb1962a16cbbe4f1081e3dcaf2021de074d2f8bbf1f9dcdaa0ec"
+  },
+  {
+    "path": ".github/workflows/build.yml",
+    "bytes": 8108,
+    "sha256": "f7e807ed20c1aec152f32fd31b0ebce2f70f75694d7972b80ee5746b263766ce"
+  },
+  {
+    "path": ".gitignore",
+    "bytes": 888,
+    "sha256": "6c38ed7491d7b27c392973c14972ae2bece6d2e63000e13b54f389065fda189a"
+  },
+  {
+    "path": "arch/x86_64/boot/boot.asm",
+    "bytes": 13193,
+    "sha256": "bb8ed8e269c1656c3fc0e0a20f169fba6aa59b735666ee937a01f7f48b44c2c1"
+  },
+  {
+    "path": "arch/x86_64/cpu/gdt.asm",
+    "bytes": 3044,
+    "sha256": "911e394fd00fa01c53b7a72fa5f4b58b150f26c88fb9a5c10704c755944d08dc"
+  },
+  {
+    "path": "arch/x86_64/cpu/gdt.c",
+    "bytes": 9073,
+    "sha256": "ea8d8064099dcf813b7bd9ad568666c81b3c5fdcc95ccf71af6e47a0abc451f4"
+  },
+  {
+    "path": "arch/x86_64/cpu/idt.c",
+    "bytes": 17047,
+    "sha256": "1295e86f8fcf7e128fc92aa2bf2f5765492fde65b7ef0c6e679e272e403a7835"
+  },
+  {
+    "path": "arch/x86_64/cpu/isr.asm",
+    "bytes": 7281,
+    "sha256": "64752533315396342d321fc18483bfe9bffa29dcf1da63874240866c3fc0d367"
+  },
+  {
+    "path": "arch/x86_64/cpu/isr.c",
+    "bytes": 6622,
+    "sha256": "5901bbf6947643526c096ff792c0370d003426b527305d0e91c85aeb57d92cee"
+  },
+  {
+    "path": "arch/x86_64/cpu/smp.c",
+    "bytes": 2848,
+    "sha256": "75ba05ecaae892f1a4d1616c8c11a2d39247173aff7d21108c61c5d59d7b0ef0"
+  },
+  {
+    "path": "arch/x86_64/mm/paging.c",
+    "bytes": 6168,
+    "sha256": "0e8c6f68413c37ff851c93db3f64963ad5ef82ab6afded2e26c36df01a0195d4"
+  },
+  {
+    "path": "ARCHITECTURE.md",
+    "bytes": 7205,
+    "sha256": "765a7680cdd43b25ac4060c1aa82043ea756407fbedb680d93ceba8e38ce7314"
+  },
+  {
+    "path": "CHANGELOG.md",
+    "bytes": 4934,
+    "sha256": "d7dd673cc2918ba3fe2c1a7f42573abc41fad4f2dd44eaf62ec898bd1d049c95"
+  },
+  {
+    "path": "CODE_OF_CONDUCT.md",
+    "bytes": 1501,
+    "sha256": "9cdbfdb08114b96f3a8983419345ed5899fa7251b0052d33c1255f8a79b6094f"
+  },
+  {
+    "path": "CONTRIBUTING.md",
+    "bytes": 5290,
+    "sha256": "63b9afa2953af0dd56b75b3c6c0a075d271f14c3803241c7e312d5e6e3b432e8"
+  },
+  {
+    "path": "docs/boot_process.md",
+    "bytes": 6009,
+    "sha256": "e5ae0fc75f719888e00a3e49c871ec0ac99705129c03378126afae3aff320106"
+  },
+  {
+    "path": "docs/coding_style.md",
+    "bytes": 7598,
+    "sha256": "82753dead2ac709b6439a93cd9c1418e53f28337a5bf2f2c254e3bd599a98398"
+  },
+  {
+    "path": "docs/memory_map.md",
+    "bytes": 5952,
+    "sha256": "976abfb1c7015a195091e05507e3730ae23da1ce2024ca809a9e9113509b4dc2"
+  },
+  {
+    "path": "drivers/framebuffer/framebuffer.c",
+    "bytes": 17071,
+    "sha256": "1fa5b986e96017dfcc38d559588af594f550baf21ea01d3e07a1cdcc01c87269"
+  },
+  {
+    "path": "drivers/keyboard/keyboard.c",
+    "bytes": 7402,
+    "sha256": "ebe7bc27a6bee3a80e85aa59bec4c8e0be88a6578d942d3998a58b8460b48067"
+  },
+  {
+    "path": "drivers/serial/serial.c",
+    "bytes": 3231,
+    "sha256": "6976577327adebc2646b2e357255d35b24f6f5d4f662a149ef6254d426b7c0a0"
+  },
+  {
+    "path": "drivers/timer/timer.c",
+    "bytes": 1481,
+    "sha256": "cc83436213ae35801de6f8a4213ef398e355aaa172d54ccc5f87f902ff47ca76"
+  },
+  {
+    "path": "drivers/vga/vga.c",
+    "bytes": 5262,
+    "sha256": "ca7d615ff46d3a9467018e7a91553ef0fa8ad3a7f5a033e843570084f1fd8787"
+  },
+  {
+    "path": "fs/vfs.c",
+    "bytes": 7667,
+    "sha256": "473ad2cd8c11fbf6cab309c0c6cd8b500e96f7985b94f7c9e9fdb2dc52d62a77"
+  },
+  {
+    "path": "include/arch/x86_64/gdt.h",
+    "bytes": 9049,
+    "sha256": "57bb8014946c871c2fe79f0d2a35ac2d4d505d771a02bb730a2794271eded1e9"
+  },
+  {
+    "path": "include/arch/x86_64/idt.h",
+    "bytes": 9302,
+    "sha256": "f1cf66747324c1754eaa0327d5ea707bb5956152013c8596a09e33a336e41886"
+  },
+  {
+    "path": "include/arch/x86_64/isr.h",
+    "bytes": 3312,
+    "sha256": "b2ae810f9a0dfb07599c07fef17b3a173d7e4508b0413c40f588285651b50e5b"
+  },
+  {
+    "path": "include/arch/x86_64/paging.h",
+    "bytes": 1039,
+    "sha256": "0f0f2402c9d8c1cc0a4afde6dfeb47ca555ee1834df3cff0f74097c42b1188db"
+  },
+  {
+    "path": "include/arch/x86_64/smp.h",
+    "bytes": 8409,
+    "sha256": "c76b6c023ab60aee8dd910c353a10519877cb7509b8714cf14d0e972e46cccb2"
+  },
+  {
+    "path": "include/drivers/framebuffer.h",
+    "bytes": 6266,
+    "sha256": "57e761ba6be528896465255a01349a261bb4ee505a392bb5eba7482e5a00c735"
+  },
+  {
+    "path": "include/drivers/keyboard.h",
+    "bytes": 2372,
+    "sha256": "96463bf110246b921e7df2c01e3841115f5fa30434c0043f6b631dd91302c9b1"
+  },
+  {
+    "path": "include/drivers/serial.h",
+    "bytes": 5448,
+    "sha256": "7bb251cd33b6c5118fb45a1b0fc620a49b7177dddf9cd59204b51976b13c9f8c"
+  },
+  {
+    "path": "include/drivers/timer.h",
+    "bytes": 2059,
+    "sha256": "cb4bc372b6fdfb98436122690cfebac934705ee911aa95f1394ba65114c04315"
+  },
+  {
+    "path": "include/drivers/vga.h",
+    "bytes": 3183,
+    "sha256": "903d4c98f5ee2e17d719dd938e74177bdea31944dc4bd575547b5a10403a8d7d"
+  },
+  {
+    "path": "include/fs/vfs.h",
+    "bytes": 10869,
+    "sha256": "f6a4fcae80922eec6424074ede046dd124191a23600a72d004ebdf438a5277b5"
+  },
+  {
+    "path": "include/kernel/elf.h",
+    "bytes": 8023,
+    "sha256": "d236034819ea23d4ef20a6f44d1a0412e8815756b17219fb37c18e1bab91b903"
+  },
+  {
+    "path": "include/kernel/log.h",
+    "bytes": 2469,
+    "sha256": "7943e12258c2a113b62fde6746ad08ae35adb8a4c1e17568a34c087c8319c5d9"
+  },
+  {
+    "path": "include/kernel/panic.h",
+    "bytes": 1151,
+    "sha256": "22bd5847b6715a26cba1bd5082f4b07e71440ac148e74c17bccd566e7527682d"
+  },
+  {
+    "path": "include/kernel/types.h",
+    "bytes": 9901,
+    "sha256": "60ccbd80dd59c5aa03a5401d145a02b89b260212e9187dcf8ab39168571b3b6e"
+  },
+  {
+    "path": "include/lib/mem.h",
+    "bytes": 1597,
+    "sha256": "e56314a4c22256df300d100e7073797bf53b039c127f0d4f4bc46126be4548a4"
+  },
+  {
+    "path": "include/lib/stdio.h",
+    "bytes": 1525,
+    "sha256": "09cac4f5f0d158bc990915acd8541603d280250cf095f9fedba0f8a7f4544f0f"
+  },
+  {
+    "path": "include/lib/string.h",
+    "bytes": 1148,
+    "sha256": "4f2a42df3c48035967579cee6ea4c9dbfad09eb1e4e8675f42b513f6b40e0f62"
+  },
+  {
+    "path": "include/mm/pmm.h",
+    "bytes": 5146,
+    "sha256": "c52f7957fa3e2b40cccf4c126cb82a81a06f36ef42eee6bf85be99d967e84e3e"
+  },
+  {
+    "path": "include/mm/vmm.h",
+    "bytes": 8718,
+    "sha256": "4e1e3dc0de2b3534e12176e9c01ac29c75e77ca3aca6e0a1e8c445e7b16d7514"
+  },
+  {
+    "path": "include/net/net.h",
+    "bytes": 9863,
+    "sha256": "d5d01c8a1296c96e74701f4158186071fbd5c5745ddd43957bc56c441829fd70"
+  },
+  {
+    "path": "include/proc/process.h",
+    "bytes": 6776,
+    "sha256": "d4c977ceaff323f42a16847895f8226e8c786109aa400f71e58ebcfd5c241e45"
+  },
+  {
+    "path": "include/sched/scheduler.h",
+    "bytes": 3270,
+    "sha256": "4e278b639f7b1a6bffccd4b837fc56fccf0ef1247a5da2982a42a9c225d32453"
+  },
+  {
+    "path": "include/sys/syscall.h",
+    "bytes": 3468,
+    "sha256": "1919b2a9bd817502a53d6aed5eccba08dc4c1519e25f14a7e1f9d1e8923905da"
+  },
+  {
+    "path": "kernel/elf.c",
+    "bytes": 5669,
+    "sha256": "271a1860efee4d1903419d0e9578915aa9a0beda2da0314f72e537a3a8ce4028"
+  },
+  {
+    "path": "kernel/init.c",
+    "bytes": 8643,
+    "sha256": "90e19c05a8a8cc0c35f5237fe4f3fd10b0b02e3c19dc361c1cfaaa172a51dbcd"
+  },
+  {
+    "path": "kernel/log.c",
+    "bytes": 1478,
+    "sha256": "d0bd7f989cba0b1c441791faf03ec446e70b1721d31797b042c55961a7ec07ba"
+  },
+  {
+    "path": "kernel/main.c",
+    "bytes": 3186,
+    "sha256": "4275bcd3b92cdb87711ac7ac3ec1756f232a53845b34d3e77fb188f96942f4e0"
+  },
+  {
+    "path": "kernel/panic.c",
+    "bytes": 2543,
+    "sha256": "d55e2b0d4bb62a0cde3cfe7c9a62c2f14db9d20d6c5c256d93f1c2c44be0b408"
+  },
+  {
+    "path": "lib/mem.c",
+    "bytes": 5542,
+    "sha256": "9cfeb84f0439998f1123f070a32013527c6f1bf49046226041a5de84219973cb"
+  },
+  {
+    "path": "lib/stdio.c",
+    "bytes": 5100,
+    "sha256": "76597e716366056e11917f37c62af42b875dd5f325549eeb8fffb3b8ffe9ebdf"
+  },
+  {
+    "path": "lib/string.c",
+    "bytes": 3809,
+    "sha256": "733425e0f4eadf74a339fc96bf5f9ab025ce26ce4d5f708b15078c9acbbebc47"
+  },
+  {
+    "path": "LICENSE",
+    "bytes": 2024,
+    "sha256": "288b026b89f0e1dfddf8a403a50d7afcb2ac9fb58a980a7f64f96f2671e5cbdc"
+  },
+  {
+    "path": "linker.ld",
+    "bytes": 4139,
+    "sha256": "c9c6d46e5f49e244beed999c8734abb93f6485b72c6547e856eea418a1114565"
+  },
+  {
+    "path": "Makefile",
+    "bytes": 10519,
+    "sha256": "700066a8abd025cfd17fa39a63aee4674719130b638b932e634416c3d0744e2b"
+  },
+  {
+    "path": "mm/pmm.c",
+    "bytes": 12709,
+    "sha256": "d58906a7650feccf261f0b7e8bf8a2d7ecaf0abb7e832fa43bfa68375ba2e2f9"
+  },
+  {
+    "path": "mm/vmm.c",
+    "bytes": 11011,
+    "sha256": "f38c5da0edebbd92d92d3f404b99ba4f774fceb785bc7e1b5bebf5da505ae0e7"
+  },
+  {
+    "path": "net/net.c",
+    "bytes": 2825,
+    "sha256": "05ba3baa7dcf2e376f6c7babdf5b399fe4d5f0978807bbc73cfe7d7282f48ea4"
+  },
+  {
+    "path": "proc/process.c",
+    "bytes": 7953,
+    "sha256": "5fbf4b2e6d1bc676d488240e58231f58ab54281c1e6f8bbd663fce22fd888392"
+  },
+  {
+    "path": "README.md",
+    "bytes": 18057,
+    "sha256": "1e7586b3840cf88d7816e92d2716798e31a9198be062d8e6616a9a38b3ac8d0b"
+  },
+  {
+    "path": "ROADMAP.md",
+    "bytes": 7183,
+    "sha256": "be5f41ca1200f95fb73dc1299b62821158a55786c2cc91c898024cdd5571ca31"
+  },
+  {
+    "path": "sched/scheduler.c",
+    "bytes": 7889,
+    "sha256": "adf14f7515065b31698b2721f5b3f84828c6510d678fd2cb69dabc4b2ebe36c0"
+  },
+  {
+    "path": "scripts/check_deps.sh",
+    "bytes": 2972,
+    "sha256": "19decdb534dacc65fa446e9c1217a137096e88ee9adc4b3e45982336691a558b"
+  },
+  {
+    "path": "scripts/cross_compiler.sh",
+    "bytes": 7127,
+    "sha256": "a3073bb752f7c22a6fe2ef3714a1a028c7292d56d291410b7df21b9264ce4580"
+  },
+  {
+    "path": "SECURITY.md",
+    "bytes": 2765,
+    "sha256": "59f206dea958375c480d55bb91f2a433e18d343b1aaafa379f73ab88c76093ee"
+  },
+  {
+    "path": "sys/syscall.c",
+    "bytes": 6345,
+    "sha256": "b590e24ea47b531f47d32ffbe1dfaf0f1d7bcf3b80fa507921fa8161db91ede1"
+  },
+  {
+    "path": "tests/README.md",
+    "bytes": 1897,
+    "sha256": "f0f7200aa6083135eb51f431155e1a65e61dc3b9b275f1d47edbf4f1603979c7"
+  },
+  {
+    "path": "tools/README.md",
+    "bytes": 2370,
+    "sha256": "9aa141d00ed6a315cb0c32f9770cc6d793ff0fabdf3bf102f6d61f5dfc108769"
+  }
+]

@@ -8,6 +8,8 @@
 
 #include <drivers/vga.h>
 #include <kernel/types.h>
+#include <arch/x86_64/io.h>
+static bool initialized;
 
 /* ==========================================================================
  * VGA Buffer Entry
@@ -97,6 +99,7 @@ static void scroll_up(void)
  */
 void vga_init(void)
 {
+    initialized = true;
     current_attr = vga_attr(VGA_COLOR_WHITE, VGA_COLOR_BLACK);
     cursor_col = 0;
     cursor_row = 0;
@@ -152,6 +155,7 @@ void vga_get_cursor(uint8_t *col, uint8_t *row)
  */
 void vga_putc(char c)
 {
+    if (!initialized) { return; }
     switch (c) {
         case '\n':
             cursor_col = 0;

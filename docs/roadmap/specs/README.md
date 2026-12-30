@@ -1,0 +1,26 @@
+# Feature implementation specifications
+
+All are designed/research unless their current-state section cites verified implementation.
+
+- [Optional local intelligence](ai-services.md)
+- [ARM64 platform parity](arm64-foundation.md)
+- [Boot, UEFI and firmware lifecycle](boot-firmware.md)
+- [Execution provider and compatibility layers](compatibility-runtimes.md)
+- [Everyday and creative applications](creative-everyday.md)
+- [Developer SDK and native tooling profile](developer-profile.md)
+- [Native gaming and optional translation](gaming-profile.md)
+- [Display, compositor, toolkit and input](graphics-input.md)
+- [Driver, bus and DMA framework](hardware-drivers.md)
+- [Interrupt controllers, timers and multicore](interrupts-smp.md)
+- [IPC, init and core services](ipc-services.md)
+- [Protected memory, reclaiming allocators and ownership](memory-protection.md)
+- [Native userspace and transactional ELF loading](native-runtime.md)
+- [Network stack and isolation](networking.md)
+- [Performance, pressure and 2 GiB budgets](performance-budgets.md)
+- [Mobile power, thermal and device lifecycle](power-mobile.md)
+- [Threads, scheduler and synchronization](scheduling.md)
+- [Capabilities, identity and protection policy](security-capabilities.md)
+- [Storage, partitions and filesystems](storage-filesystems.md)
+- [Testing, fuzzing and release evidence](testing-infrastructure.md)
+- [Toolchain, language and SDK evolution](toolchain-ecosystem.md)
+- [Packages, secure updates and recovery](updates-recovery.md)

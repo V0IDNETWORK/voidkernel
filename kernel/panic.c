@@ -7,6 +7,7 @@
  */
 
 #include <kernel/panic.h>
+#include <hal/cpu.h>
 #include <kernel/log.h>
 #include <lib/stdio.h>
 #include <drivers/vga.h>

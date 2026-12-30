@@ -1,0 +1,26 @@
+clang -std=gnu17 -g -O1 -fsanitize=fuzzer,address,undefined -fno-builtin \
+    -DVOIDKERNEL_HOST_TEST -Iinclude tests/fuzz_boot_info.c kernel/boot_info.c \
+    lib/string.c -o build/fuzz/boot_info
+python3 tools/seed_fuzz.py
+build/fuzz/boot_info -seed=1 -runs=10000 -max_len=4096 -timeout=2 -rss_limit_mb=512 build/fuzz/corpus
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1
+INFO: Loaded 1 modules   (416 inline 8-bit counters): 416 [0x5ab0766b4960, 0x5ab0766b4b00), 
+INFO: Loaded 1 PC tables (416 PCs): 416 [0x5ab0766b4b00,0x5ab0766b6500), 
+INFO:       29 files found in build/fuzz/corpus
+INFO: seed corpus: files: 29 min: 1b max: 76b total: 1400b rss: 32Mb
+#30	INITED cov: 98 ft: 173 corp: 26/1239b exec/s: 0 rss: 33Mb
+#4096	pulse  cov: 98 ft: 173 corp: 26/1239b lim: 112 exec/s: 2048 rss: 35Mb
+#4196	REDUCE cov: 98 ft: 173 corp: 26/1234b lim: 112 exec/s: 2098 rss: 35Mb L: 57/76 MS: 1 EraseBytes-
+#6665	NEW    cov: 99 ft: 174 corp: 27/1311b lim: 130 exec/s: 2221 rss: 36Mb L: 77/77 MS: 4 InsertByte-CopyPart-ShuffleBytes-CMP- DE: "\000\000\000\010"-
+#7116	REDUCE cov: 99 ft: 174 corp: 27/1309b lim: 130 exec/s: 2372 rss: 36Mb L: 74/77 MS: 1 EraseBytes-
+#7144	NEW    cov: 100 ft: 175 corp: 28/1423b lim: 130 exec/s: 2381 rss: 36Mb L: 114/114 MS: 3 ChangeByte-ChangeBit-CopyPart-
+#8074	REDUCE cov: 100 ft: 175 corp: 28/1391b lim: 137 exec/s: 2018 rss: 36Mb L: 82/82 MS: 5 ChangeByte-ChangeBinInt-ChangeBinInt-CopyPart-CrossOver-
+#8192	pulse  cov: 100 ft: 175 corp: 28/1391b lim: 137 exec/s: 2048 rss: 36Mb
+#8361	REDUCE cov: 100 ft: 175 corp: 28/1390b lim: 137 exec/s: 2090 rss: 36Mb L: 81/81 MS: 2 InsertByte-EraseBytes-
+#8787	NEW    cov: 102 ft: 177 corp: 29/1462b lim: 137 exec/s: 2196 rss: 36Mb L: 72/81 MS: 1 ChangeBinInt-
+#10000	DONE   cov: 102 ft: 177 corp: 29/1462b lim: 144 exec/s: 2500 rss: 36Mb
+###### Recommended dictionary. ######
+"\000\000\000\010" # Uses: 298
+###### End of recommended dictionary. ######
+Done 10000 runs in 4 second(s)

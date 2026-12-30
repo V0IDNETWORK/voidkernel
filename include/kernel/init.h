@@ -1,0 +1,7 @@
+/** @file Bootstrap entry contract. */
+#ifndef KERNEL_INIT_H
+#define KERNEL_INIT_H
+#include <kernel/types.h>
+void kernel_init(uint64_t boot_data);
+NORETURN void kernel_main(uint64_t boot_data);
+#endif

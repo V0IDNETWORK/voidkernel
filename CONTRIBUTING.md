@@ -1,3 +1,5 @@
+> [Current engineering gates](docs/kernel/engineering-standards.md) supersede contradictory historical examples. No physical support or protected userspace is claimed.
+
 # Contributing to VoidKernel
 
 Thank you for your interest in contributing to VoidKernel. This document describes the process, standards, and expectations for contributors.
@@ -30,7 +32,9 @@ cd voidkernel
 bash scripts/check_deps.sh
 
 # Install cross-compiler (one-time setup)
-bash scripts/cross_compiler.sh
+make check
+make all prototypes
+make test
 
 # Build
 make
@@ -93,15 +97,15 @@ docs(vfs): add mount point resolution explanation
 
 ## Code Standards
 
-### C23 Standards
+### GNU C17 Standards
 
-All C code targets the C23 standard (`-std=gnu2x`). Use C23 features freely.
+All C code targets the GNU C17 standard (`-std=gnu17`). Use GNU C17 features freely.
 
 ```c
 // Good
-static_assert(sizeof(uint64_t) == 8, "uint64_t must be 8 bytes");
+_Static_assert(sizeof(uint64_t) == 8, "uint64_t must be 8 bytes");
 
-// Good — C23 typeof
+// Good — GNU C17 typeof
 typeof(x) y = x;
 ```
 

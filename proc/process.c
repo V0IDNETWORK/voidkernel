@@ -11,6 +11,7 @@
 #include <mm/vmm.h>
 #include <lib/string.h>
 #include <kernel/types.h>
+#include <hal/cpu.h>
 
 /* ==========================================================================
  * Process Table

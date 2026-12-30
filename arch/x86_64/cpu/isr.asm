@@ -49,6 +49,17 @@ section .text
 
 extern interrupt_dispatch
 
+; Save the exact frame pointer in a callee-saved register, align the call
+; stack independently, and restore it before popping the original registers.
+%macro CALL_DISPATCH 0
+    mov rbx, rsp
+    mov rdi, rbx
+    and rsp, -16
+    cld
+    call interrupt_dispatch
+    mov rsp, rbx
+%endmacro
+
 ; =============================================================================
 ; Macro: SAVE_REGS
 ; Push all general-purpose registers in the order matching interrupt_frame_t
@@ -104,9 +115,7 @@ isr%1:
     push qword 0        ; Dummy error code
     push qword %1       ; Vector number
     SAVE_REGS
-    mov rdi, rsp        ; RDI = pointer to interrupt_frame_t (System V ABI arg 1)
-    cld                 ; Clear direction flag (required by C ABI)
-    call interrupt_dispatch
+    CALL_DISPATCH
     RESTORE_REGS
     add rsp, 16         ; Pop vector + error code
     iretq
@@ -123,9 +132,7 @@ global isr%1
 isr%1:
     push qword %1       ; Vector number (error code already on stack from CPU)
     SAVE_REGS
-    mov rdi, rsp
-    cld
-    call interrupt_dispatch
+    CALL_DISPATCH
     RESTORE_REGS
     add rsp, 16         ; Pop vector + error code
     iretq
@@ -142,9 +149,7 @@ irq%1:
     push qword 0        ; Dummy error code
     push qword %2       ; Vector number (IRQ_BASE + irq)
     SAVE_REGS
-    mov rdi, rsp
-    cld
-    call interrupt_dispatch
+    CALL_DISPATCH
     RESTORE_REGS
     add rsp, 16
     iretq
@@ -188,8 +193,8 @@ ISR_NOERR 25
 ISR_NOERR 26
 ISR_NOERR 27
 ISR_NOERR 28
-ISR_NOERR 29
-ISR_NOERR 30
+ISR_ERR   29    ; #VC
+ISR_ERR   30    ; #SX
 ISR_NOERR 31
 
 ; =============================================================================
@@ -222,9 +227,7 @@ isr128:
     push qword 0
     push qword 128
     SAVE_REGS
-    mov rdi, rsp
-    cld
-    call interrupt_dispatch
+    CALL_DISPATCH
     RESTORE_REGS
     add rsp, 16
     iretq
@@ -238,9 +241,7 @@ isr255:
     push qword 0
     push qword 255
     SAVE_REGS
-    mov rdi, rsp
-    cld
-    call interrupt_dispatch
+    CALL_DISPATCH
     RESTORE_REGS
     add rsp, 16
     iretq

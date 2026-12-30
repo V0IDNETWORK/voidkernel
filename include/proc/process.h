@@ -175,6 +175,7 @@ process_t *proc_get(pid_t pid);
  * @return  Pointer to the current process_t, or NULL in early boot
  */
 process_t *proc_current(void);
+void proc_set_current(process_t *proc);
 
 /**
  * @brief Allocate a file descriptor slot in the process

@@ -1,0 +1,67 @@
+[
+  {
+    "id": "multikernel-paper",
+    "url": "https://www.microsoft.com/en-us/research/publication/the-multikernel-a-new-os-architecture-for-scalable-multicore-systems/",
+    "status": 200,
+    "bytes": 176222
+  },
+  {
+    "id": "nanokernel-context",
+    "url": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.sys_arch/topic/kernel.html",
+    "status": 200,
+    "bytes": 41037
+  },
+  {
+    "id": "devicetree-source",
+    "url": "https://raw.githubusercontent.com/devicetree-org/devicetree-specification/main/source/chapter2-devicetree-basics.rst",
+    "status": 200,
+    "bytes": 54496
+  },
+  {
+    "id": "psci-source",
+    "url": "https://raw.githubusercontent.com/ARM-software/arm-trusted-firmware/master/docs/components/psci-lib-integration-guide.rst",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "id": "riscv-privileged",
+    "url": "https://docs.riscv.org/reference/isa/v20260120/priv/priv-index.html",
+    "status": 200,
+    "bytes": 26400
+  },
+  {
+    "id": "pinephone-pro",
+    "url": "https://pine64.org/documentation/PinePhone_Pro/",
+    "status": 200,
+    "bytes": 12140
+  },
+  {
+    "id": "vulkan-source",
+    "url": "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/main/README.adoc",
+    "status": 200,
+    "bytes": 2967
+  },
+  {
+    "id": "fex-source",
+    "url": "https://raw.githubusercontent.com/FEX-Emu/FEX/main/Readme.md",
+    "status": 200,
+    "bytes": 1892
+  },
+  {
+    "id": "wine-source",
+    "url": "https://raw.githubusercontent.com/wine-mirror/wine/master/README.md",
+    "status": 200,
+    "bytes": 5304
+  },
+  {
+    "id": "box64",
+    "url": "https://raw.githubusercontent.com/ptitSeb/box64/main/README.md",
+    "status": 200,
+    "bytes": 7151
+  },
+  {
+    "id": "skills-directory",
+    "url": "https://skills.sh/",
+    "status": 200,
+    "bytes": 944109
+  }
+]

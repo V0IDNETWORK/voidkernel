@@ -1,0 +1,14 @@
+[2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001H[2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;042;160t[2J[001;001HBdsDxe: loading Boot0002 "UEFI QEMU DVD-ROM QM00003 " from PciRoot(0x0)/Pci(0x1,0x1)/Ata(Secondary,Master,0x0)
+BdsDxe: starting Boot0002 "UEFI QEMU DVD-ROM QM00003 " from PciRoot(0x0)/Pci(0x1,0x1)/Ata(Secondary,Master,0x0)
+[H[J[1;1Herror: no suitable video mode found.
+VOIDKERNEL:EARLY arch=x86_64
+[INF] PMM usable=1046328 KiB free=1046328 KiB mapped_limit=1024 MiB
+[INF] Kernel physical=[100000,13d000) bytes=249856
+[INF] VOIDKERNEL:BOOT_READY arch=x86_64 firmware=UEFI
+[INF] VOIDKERNEL:PMM_OK
+[INF] VOIDKERNEL:VMM_GUARDS_OK
+[WRN] Breakpoint hit at RIP=0x103023 (returning)
+[INF] VOIDKERNEL:EXCEPTION_OK
+[INF] VOIDKERNEL:TIMER_OK ticks=3
+VOIDKERNEL:IDLE_READY
+voidkernel> a

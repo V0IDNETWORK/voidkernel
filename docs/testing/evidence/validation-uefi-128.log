@@ -1,0 +1,2 @@
+python3 tests/boot_test.py --iso build/x86_64/voidkernel.iso --firmware uefi
+PASS: x86_64-uefi-128M (8.826 s to serial markers)

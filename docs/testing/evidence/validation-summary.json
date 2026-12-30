@@ -1,0 +1,173 @@
+{
+  "recorded_utc": "2026-12-29T07:51:36.307270+00:00",
+  "checks": [
+    {
+      "name": "dependencies",
+      "command": [
+        "make",
+        "check"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "log": "build/test-results/validation-dependencies.log"
+    },
+    {
+      "name": "llvm-build",
+      "command": [
+        "make",
+        "-j2",
+        "all",
+        "prototypes"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "log": "build/test-results/validation-llvm-build.log"
+    },
+    {
+      "name": "host-tests",
+      "command": [
+        "make",
+        "test-host"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "log": "build/test-results/validation-host-tests.log"
+    },
+    {
+      "name": "bios-128",
+      "command": [
+        "make",
+        "test-boot"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "log": "build/test-results/validation-bios-128.log"
+    },
+    {
+      "name": "uefi-128",
+      "command": [
+        "make",
+        "test-uefi"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "log": "build/test-results/validation-uefi-128.log"
+    },
+    {
+      "name": "arm64",
+      "command": [
+        "make",
+        "test-arm64"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "log": "build/test-results/validation-arm64.log"
+    },
+    {
+      "name": "bios-2g",
+      "command": [
+        "python3",
+        "tests/boot_test.py",
+        "--memory",
+        "2G"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "log": "build/test-results/validation-bios-2g.log"
+    },
+    {
+      "name": "uefi-2g",
+      "command": [
+        "python3",
+        "tests/boot_test.py",
+        "--memory",
+        "2G",
+        "--firmware",
+        "uefi"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "log": "build/test-results/validation-uefi-2g.log"
+    },
+    {
+      "name": "gcc-build",
+      "command": [
+        "make",
+        "TOOLCHAIN=gcc",
+        "BUILD_DIR=build/gcc",
+        "-j2",
+        "all",
+        "prototypes"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "log": "build/test-results/validation-gcc-build.log"
+    },
+    {
+      "name": "static-analysis",
+      "command": [
+        "make",
+        "static-analysis"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "log": "build/test-results/validation-static-analysis.log"
+    },
+    {
+      "name": "fuzz-parser",
+      "command": [
+        "make",
+        "fuzz"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "log": "build/test-results/validation-fuzz-parser.log"
+    },
+    {
+      "name": "shellcheck",
+      "command": [
+        "shellcheck",
+        "scripts/check_deps.sh"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "log": "build/test-results/validation-shellcheck.log"
+    },
+    {
+      "name": "dwarf-x86",
+      "command": [
+        "llvm-dwarfdump",
+        "--verify",
+        "build/x86_64/voidkernel.elf"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "log": "build/test-results/validation-dwarf-x86.log"
+    },
+    {
+      "name": "dwarf-arm",
+      "command": [
+        "llvm-dwarfdump",
+        "--verify",
+        "build/aarch64/voidkernel.elf"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "log": "build/test-results/validation-dwarf-arm.log"
+    },
+    {
+      "name": "python-syntax",
+      "command": [
+        "python3",
+        "-m",
+        "compileall",
+        "-q",
+        "tests",
+        "tools"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "log": "build/test-results/validation-python-syntax.log"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "arch": "riscv64",
+  "firmware": "opensbi",
+  "memory": "128M",
+  "command": [
+    "qemu-system-riscv64",
+    "-accel",
+    "tcg",
+    "-m",
+    "128M",
+    "-smp",
+    "1",
+    "-display",
+    "none",
+    "-monitor",
+    "none",
+    "-serial",
+    "file:/tmp/voidkernel-boot-cpwiv903/serial.log",
+    "-no-reboot",
+    "-nic",
+    "none",
+    "-M",
+    "virt",
+    "-cpu",
+    "rv64",
+    "-kernel",
+    "build/local/riscv64/voidkernel.elf",
+    "-bios",
+    "default"
+  ],
+  "seconds_to_markers": 0.361,
+  "measurement": "host wall time incl. firmware under TCG, not a benchmark",
+  "required": [
+    "VOIDKERNEL:BOOT_READY arch=riscv64",
+    "VOIDKERNEL:IDLE_READY",
+    "VOIDKERNEL:DTB_HEADER_OK"
+  ],
+  "qemu_version": "QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.4)",
+  "keyboard_echo_tested": false
+}

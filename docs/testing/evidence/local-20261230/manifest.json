@@ -1,0 +1,402 @@
+{
+  "recorded_utc": "2026-12-30T07:51:44.917183+00:00",
+  "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "architectures": [
+    "x86_64",
+    "aarch64",
+    "riscv64"
+  ],
+  "scope": "QEMU bootstrap images; no complete application OS or physical device claim",
+  "validated": true,
+  "passed": true,
+  "checks": [
+    {
+      "name": "build-x86_64",
+      "command": [
+        "make",
+        "-j2",
+        "ARCH=x86_64",
+        "TOOLCHAIN=llvm",
+        "BUILD_DIR=build/local/x86_64",
+        "all",
+        "prototypes",
+        "iso"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 2.243,
+      "log": "build/local/logs/build-x86_64.log",
+      "recorded_utc": "2026-12-30T08:03:35.931654+00:00"
+    },
+    {
+      "name": "dwarf-x86_64",
+      "command": [
+        "llvm-dwarfdump",
+        "--verify",
+        "build/local/x86_64/voidkernel.elf"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 0.278,
+      "log": "build/local/logs/dwarf-x86_64.log",
+      "recorded_utc": "2026-12-30T08:03:36.222963+00:00"
+    },
+    {
+      "name": "boot-x86_64-bios-128M",
+      "command": [
+        "python3",
+        "tests/boot_test.py",
+        "--arch",
+        "x86_64",
+        "--iso",
+        "build/local/x86_64/voidkernel.iso",
+        "--output",
+        "build/local/test-results",
+        "--firmware",
+        "bios",
+        "--memory",
+        "128M"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 2.989,
+      "log": "build/local/logs/boot-x86_64-bios-128M.log",
+      "recorded_utc": "2026-12-30T08:03:39.219836+00:00"
+    },
+    {
+      "name": "boot-x86_64-uefi-128M",
+      "command": [
+        "python3",
+        "tests/boot_test.py",
+        "--arch",
+        "x86_64",
+        "--iso",
+        "build/local/x86_64/voidkernel.iso",
+        "--output",
+        "build/local/test-results",
+        "--firmware",
+        "uefi",
+        "--memory",
+        "128M"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 8.873,
+      "log": "build/local/logs/boot-x86_64-uefi-128M.log",
+      "recorded_utc": "2026-12-30T08:03:48.107778+00:00"
+    },
+    {
+      "name": "boot-x86_64-bios-2G",
+      "command": [
+        "python3",
+        "tests/boot_test.py",
+        "--arch",
+        "x86_64",
+        "--iso",
+        "build/local/x86_64/voidkernel.iso",
+        "--output",
+        "build/local/test-results",
+        "--firmware",
+        "bios",
+        "--memory",
+        "2G"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 2.843,
+      "log": "build/local/logs/boot-x86_64-bios-2G.log",
+      "recorded_utc": "2026-12-30T08:03:50.960245+00:00"
+    },
+    {
+      "name": "boot-x86_64-uefi-2G",
+      "command": [
+        "python3",
+        "tests/boot_test.py",
+        "--arch",
+        "x86_64",
+        "--iso",
+        "build/local/x86_64/voidkernel.iso",
+        "--output",
+        "build/local/test-results",
+        "--firmware",
+        "uefi",
+        "--memory",
+        "2G"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 8.626,
+      "log": "build/local/logs/boot-x86_64-uefi-2G.log",
+      "recorded_utc": "2026-12-30T08:03:59.597338+00:00"
+    },
+    {
+      "name": "build-aarch64",
+      "command": [
+        "make",
+        "-j2",
+        "ARCH=aarch64",
+        "TOOLCHAIN=llvm",
+        "BUILD_DIR=build/local/aarch64",
+        "all"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 1.7,
+      "log": "build/local/logs/build-aarch64.log"
+    },
+    {
+      "name": "dwarf-aarch64",
+      "command": [
+        "llvm-dwarfdump",
+        "--verify",
+        "build/local/aarch64/voidkernel.elf"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 0.086,
+      "log": "build/local/logs/dwarf-aarch64.log"
+    },
+    {
+      "name": "boot-aarch64",
+      "command": [
+        "/usr/bin/python3",
+        "tests/boot_test.py",
+        "--arch",
+        "aarch64",
+        "--output",
+        "build/local/test-results",
+        "--kernel",
+        "build/local/aarch64/voidkernel.bin"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 1.141,
+      "log": "build/local/logs/boot-aarch64.log"
+    },
+    {
+      "name": "build-riscv64",
+      "command": [
+        "make",
+        "-j2",
+        "ARCH=riscv64",
+        "TOOLCHAIN=llvm",
+        "BUILD_DIR=build/local/riscv64",
+        "all"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 2.256,
+      "log": "build/local/logs/build-riscv64.log"
+    },
+    {
+      "name": "dwarf-riscv64",
+      "command": [
+        "llvm-dwarfdump",
+        "--verify",
+        "build/local/riscv64/voidkernel.elf"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 0.076,
+      "log": "build/local/logs/dwarf-riscv64.log"
+    },
+    {
+      "name": "boot-riscv64",
+      "command": [
+        "/usr/bin/python3",
+        "tests/boot_test.py",
+        "--arch",
+        "riscv64",
+        "--output",
+        "build/local/test-results",
+        "--kernel",
+        "build/local/riscv64/voidkernel.elf"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 1.256,
+      "log": "build/local/logs/boot-riscv64.log"
+    },
+    {
+      "name": "host-sanitizers",
+      "command": [
+        "/usr/bin/python3",
+        "tests/run_host_tests.py"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 26.436,
+      "log": "build/local/logs/host-sanitizers.log"
+    },
+    {
+      "name": "static-analysis",
+      "command": [
+        "make",
+        "static-analysis"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 2.367,
+      "log": "build/local/logs/static-analysis.log"
+    },
+    {
+      "name": "parser-fuzz",
+      "command": [
+        "make",
+        "fuzz"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 24.082,
+      "log": "build/local/logs/parser-fuzz.log"
+    },
+    {
+      "name": "negative-boot-harness",
+      "command": [
+        "/usr/bin/python3",
+        "tests/negative_boot_test.py"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 2.198,
+      "log": "build/local/logs/negative-boot-harness.log"
+    },
+    {
+      "name": "documentation",
+      "command": [
+        "/usr/bin/python3",
+        "tools/check_docs.py"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 3.298,
+      "log": "build/local/logs/documentation.log"
+    },
+    {
+      "name": "file-review",
+      "command": [
+        "/usr/bin/python3",
+        "tools/audit_tree.py",
+        "--output",
+        "build/local/file-review.json"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 5.533,
+      "log": "build/local/logs/file-review.log"
+    },
+    {
+      "name": "shellcheck",
+      "command": [
+        "shellcheck",
+        "scripts/check_deps.sh"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 0.255,
+      "log": "build/local/logs/shellcheck.log"
+    },
+    {
+      "name": "independent-gcc",
+      "command": [
+        "make",
+        "-j2",
+        "ARCH=x86_64",
+        "TOOLCHAIN=gcc",
+        "BUILD_DIR=build/local/gcc-x86_64",
+        "all",
+        "prototypes"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 3.948,
+      "log": "build/local/logs/independent-gcc.log",
+      "recorded_utc": "2026-12-30T08:04:03.559581+00:00"
+    },
+    {
+      "name": "static-analysis-all",
+      "command": [
+        "cppcheck",
+        "--error-exitcode=1",
+        "--enable=warning,performance,portability",
+        "--inline-suppr",
+        "--suppress=missingIncludeSystem",
+        "--std=c17",
+        "-Iinclude",
+        "arch",
+        "drivers",
+        "fs",
+        "kernel",
+        "lib",
+        "mm",
+        "net",
+        "proc",
+        "sched",
+        "sys"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 8.424,
+      "log": "build/local/logs/static-analysis-all.log",
+      "recorded_utc": "2026-12-30T08:04:11.990326+00:00"
+    }
+  ],
+  "artifacts": [
+    {
+      "architecture": "x86_64",
+      "path": "build/local/x86_64/voidkernel.elf",
+      "bytes": 133872,
+      "sha256": "31bce26c078f3a5e36719c9a8f15bc62e30c7a275ba5cb3c6754d651b38ed6f5"
+    },
+    {
+      "architecture": "x86_64",
+      "path": "build/local/x86_64/voidkernel.iso",
+      "bytes": 13051904,
+      "sha256": "c52cb37150854d73875983235481257d1fa4060012a08894671af49d42b8809c"
+    },
+    {
+      "architecture": "x86_64",
+      "path": "build/local/x86_64/voidkernel.map",
+      "bytes": 36372,
+      "sha256": "5df698697c8a00d167210d25e30226df080f61b9e20117df8615378fe09adc77"
+    },
+    {
+      "architecture": "aarch64",
+      "path": "build/local/aarch64/voidkernel.bin",
+      "bytes": 4253,
+      "sha256": "b2b65f18163191e7a2c98047187a921f234d4d91ef7938a610be253adc3c31ab"
+    },
+    {
+      "architecture": "aarch64",
+      "path": "build/local/aarch64/voidkernel.elf",
+      "bytes": 24392,
+      "sha256": "bf1283296ccbbfb919555a03b17aabde375fff313e43f0a65e84f0cb22d3042b"
+    },
+    {
+      "architecture": "aarch64",
+      "path": "build/local/aarch64/voidkernel.map",
+      "bytes": 8040,
+      "sha256": "b7a99aa9f9c3319a21ad23dfa513add225abd8148ab932286a0f7afc820f548e"
+    },
+    {
+      "architecture": "riscv64",
+      "path": "build/local/riscv64/voidkernel.bin",
+      "bytes": 4260,
+      "sha256": "42c607cd11038b24080158ebc74c579daa29b11df70d85e35ce4fc22067236dd"
+    },
+    {
+      "architecture": "riscv64",
+      "path": "build/local/riscv64/voidkernel.elf",
+      "bytes": 32040,
+      "sha256": "7f31be5ff297b602a95941519d97e478f4ef35bd7f5f4027f6d695cfe3f129eb"
+    },
+    {
+      "architecture": "riscv64",
+      "path": "build/local/riscv64/voidkernel.map",
+      "bytes": 27190,
+      "sha256": "d15d5ee22775f161880316ad7db68c935bfbfec2be3109c736708e92d4035266"
+    }
+  ],
+  "updated_utc": "2026-12-30T08:04:12.460387+00:00",
+  "update_note": "Rechecked the changed x86 image, all BIOS/UEFI configurations, debug data, GCC link and whole C tree after enabling the visible BIOS console; unchanged host/ARM/RISC-V checks retained."
+}

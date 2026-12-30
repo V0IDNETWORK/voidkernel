@@ -22,6 +22,8 @@
 #include <arch/x86_64/idt.h>
 #include <arch/x86_64/gdt.h>
 #include <kernel/types.h>
+#include <arch/x86_64/io.h>
+#include <hal/cpu.h>
 
 /* ==========================================================================
  * PIC (8259A) I/O Port Addresses
@@ -246,8 +248,7 @@ void idt_init(void)
     pic_remap(IRQ_BASE, IRQ_BASE + 8);
 
     /* Mask all IRQs initially — drivers will unmask theirs during init */
-    outb(PIC1_DATA, 0xFF);
-    outb(PIC2_DATA, 0xFF);
+    for (uint8_t irq = 0; irq < IRQ_COUNT; ++irq) { pic_mask_irq(irq); }
 
     /* ------------------------------------------------------------------
      * Step 3: Install CPU exception handlers (vectors 0-31)
@@ -319,7 +320,7 @@ void idt_init(void)
      * Using a trap gate (does not clear IF) so the syscall can sleep
      * ------------------------------------------------------------------ */
     idt_set_gate(SYSCALL_VECTOR, (uint64_t)isr128,
-                 GDT_SELECTOR_KCODE, IST_NONE, make_trap_gate(3));
+                 GDT_SELECTOR_KCODE, IST_NONE, make_trap_gate(0));
 
     /* Spurious interrupt (vector 255) */
     idt_set_gate(255, (uint64_t)isr255, GDT_SELECTOR_KCODE, IST_NONE, kgate);

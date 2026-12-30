@@ -9,6 +9,8 @@
 #include <drivers/timer.h>
 #include <arch/x86_64/idt.h>
 #include <kernel/types.h>
+#include <arch/x86_64/io.h>
+#include <hal/cpu.h>
 
 /** Global tick counter — incremented on every IRQ0 */
 static volatile uint64_t tick_count = 0;
@@ -16,7 +18,7 @@ static volatile uint64_t tick_count = 0;
 /**
  * @brief IRQ0 handler — called on every PIT tick
  */
-void timer_irq_handler(void *frame)
+void timer_irq_handler(interrupt_frame_t *frame)
 {
     (void)frame;
     tick_count++;

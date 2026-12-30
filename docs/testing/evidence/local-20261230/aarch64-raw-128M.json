@@ -1,0 +1,39 @@
+{
+  "passed": true,
+  "arch": "aarch64",
+  "firmware": "raw",
+  "memory": "128M",
+  "command": [
+    "qemu-system-aarch64",
+    "-accel",
+    "tcg",
+    "-m",
+    "128M",
+    "-smp",
+    "1",
+    "-display",
+    "none",
+    "-monitor",
+    "none",
+    "-serial",
+    "file:/tmp/voidkernel-boot-sz7mihxe/serial.log",
+    "-no-reboot",
+    "-nic",
+    "none",
+    "-M",
+    "virt",
+    "-cpu",
+    "cortex-a53",
+    "-kernel",
+    "build/local/aarch64/voidkernel.bin"
+  ],
+  "seconds_to_markers": 0.158,
+  "measurement": "host wall time incl. firmware under TCG, not a benchmark",
+  "required": [
+    "VOIDKERNEL:BOOT_READY arch=aarch64",
+    "VOIDKERNEL:IDLE_READY",
+    "VOIDKERNEL:DTB_HEADER_OK"
+  ],
+  "qemu_version": "QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.4)",
+  "keyboard_echo_tested": false
+}

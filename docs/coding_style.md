@@ -1,3 +1,5 @@
+> GNU C17 and explicit target ABI are current. [Engineering standards](kernel/engineering-standards.md) supersede contradictory examples. Compiler builtins can emit calls and require link verification.
+
 # VoidKernel Coding Style Guide
 
 ## Philosophy

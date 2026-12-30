@@ -1,239 +1,40 @@
----
-# =============================================================================
-# .github/workflows/build.yml
-#
-# VoidKernel CI — Build verification on every push and pull request.
-#
-# This workflow:
-#   1. Sets up an x86_64-elf cross-compiler toolchain
-#   2. Installs NASM and required tools
-#   3. Builds the kernel ELF
-#   4. Builds a bootable ISO
-#   5. Uploads artifacts for download
-#
-# Author: V0IDNETWORK <ilianothingg@gmail.com>
-# License: MIT
-# =============================================================================
-
-name: Build VoidKernel
-
-on:
-  push:
-    branches: [ main, develop, 'stage/*' ]
-  pull_request:
-    branches: [ main ]
-  workflow_dispatch:
-
-env:
-  TARGET: x86_64-elf
-  BINUTILS_VER: "2.41"
-  GCC_VER: "13.2.0"
-  CROSS_PREFIX: /opt/cross
-
+name: Kernel validation
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
 jobs:
-  build:
-    name: Build Kernel (Ubuntu)
-    runs-on: ubuntu-latest
-
-    steps:
-      # -----------------------------------------------------------------------
-      # 1. Checkout source
-      # -----------------------------------------------------------------------
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      # -----------------------------------------------------------------------
-      # 2. Cache cross-compiler (expensive to build)
-      # -----------------------------------------------------------------------
-      - name: Cache cross-compiler
-        id: cache-cross
-        uses: actions/cache@v4
-        with:
-          path: /opt/cross
-          key: cross-${{ env.TARGET }}-binutils${{ env.BINUTILS_VER }}-gcc${{ env.GCC_VER }}-v1
-
-      # -----------------------------------------------------------------------
-      # 3. Install host build dependencies
-      # -----------------------------------------------------------------------
-      - name: Install dependencies
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y \
-            build-essential \
-            nasm \
-            qemu-system-x86 \
-            grub-pc-bin \
-            grub-common \
-            xorriso \
-            mtools \
-            bison \
-            flex \
-            libgmp-dev \
-            libmpc-dev \
-            libmpfr-dev \
-            texinfo \
-            wget
-
-      # -----------------------------------------------------------------------
-      # 4. Build cross-compiler (if not cached)
-      # -----------------------------------------------------------------------
-      - name: Build cross-compiler (binutils)
-        if: steps.cache-cross.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p /tmp/cross-src /tmp/cross-build /opt/cross
-
-          # Download binutils
-          wget -q "https://ftp.gnu.org/gnu/binutils/binutils-${BINUTILS_VER}.tar.xz" \
-               -O /tmp/cross-src/binutils.tar.xz
-          tar -xf /tmp/cross-src/binutils.tar.xz -C /tmp/cross-src
-
-          # Build binutils
-          mkdir -p /tmp/cross-build/binutils
-          cd /tmp/cross-build/binutils
-          /tmp/cross-src/binutils-${BINUTILS_VER}/configure \
-            --target=x86_64-elf \
-            --prefix=/opt/cross \
-            --with-sysroot \
-            --disable-nls \
-            --disable-werror \
-            2>&1 | tail -5
-          make -j$(nproc) 2>&1 | tail -5
-          sudo make install 2>&1 | tail -3
-
-      - name: Build cross-compiler (GCC)
-        if: steps.cache-cross.outputs.cache-hit != 'true'
-        run: |
-          export PATH="/opt/cross/bin:$PATH"
-
-          # Download GCC
-          wget -q "https://ftp.gnu.org/gnu/gcc/gcc-${GCC_VER}/gcc-${GCC_VER}.tar.xz" \
-               -O /tmp/cross-src/gcc.tar.xz
-          tar -xf /tmp/cross-src/gcc.tar.xz -C /tmp/cross-src
-
-          # Build GCC (C only)
-          mkdir -p /tmp/cross-build/gcc
-          cd /tmp/cross-build/gcc
-          /tmp/cross-src/gcc-${GCC_VER}/configure \
-            --target=x86_64-elf \
-            --prefix=/opt/cross \
-            --disable-nls \
-            --enable-languages=c \
-            --without-headers \
-            --disable-multilib \
-            --disable-shared \
-            --disable-threads \
-            --disable-libssp \
-            --disable-libgomp \
-            --disable-libquadmath \
-            --disable-libatomic \
-            --disable-werror \
-            2>&1 | tail -5
-          make -j$(nproc) all-gcc 2>&1 | tail -5
-          make -j$(nproc) all-target-libgcc 2>&1 | tail -5
-          sudo make install-gcc 2>&1 | tail -3
-          sudo make install-target-libgcc 2>&1 | tail -3
-
-      # -----------------------------------------------------------------------
-      # 5. Verify tools
-      # -----------------------------------------------------------------------
-      - name: Verify toolchain
-        run: |
-          export PATH="/opt/cross/bin:$PATH"
-          x86_64-elf-gcc --version
-          nasm --version
-          ld --version | head -1
-
-      # -----------------------------------------------------------------------
-      # 6. Build kernel ELF
-      # -----------------------------------------------------------------------
-      - name: Build kernel ELF
-        run: |
-          export PATH="/opt/cross/bin:$PATH"
-          make V=1
-
-      # -----------------------------------------------------------------------
-      # 7. Build bootable ISO
-      # -----------------------------------------------------------------------
-      - name: Build ISO
-        run: |
-          export PATH="/opt/cross/bin:$PATH"
-          make iso
-
-      # -----------------------------------------------------------------------
-      # 8. Run in QEMU headless (quick smoke test)
-      # -----------------------------------------------------------------------
-      - name: Smoke test in QEMU
-        run: |
-          # Run QEMU for 5 seconds and capture serial output
-          timeout 5 qemu-system-x86_64 \
-            -cdrom build/voidkernel.iso \
-            -m 128M \
-            -serial stdio \
-            -display none \
-            -no-reboot \
-            -no-shutdown \
-            2>&1 | head -50 || true
-          echo "QEMU smoke test completed"
-
-      # -----------------------------------------------------------------------
-      # 9. Upload artifacts
-      # -----------------------------------------------------------------------
-      - name: Upload kernel ELF
-        uses: actions/upload-artifact@v4
-        with:
-          name: voidkernel-elf
-          path: build/voidkernel.elf
-          retention-days: 30
-
-      - name: Upload bootable ISO
-        uses: actions/upload-artifact@v4
-        with:
-          name: voidkernel-iso
-          path: build/voidkernel.iso
-          retention-days: 30
-
-      - name: Upload linker map
-        uses: actions/upload-artifact@v4
-        with:
-          name: voidkernel-map
-          path: build/voidkernel.map
-          retention-days: 30
-
-  # ---------------------------------------------------------------------------
-  # Code style check (future: clang-format, cppcheck)
-  # ---------------------------------------------------------------------------
-  lint:
-    name: Lint Check
-    runs-on: ubuntu-latest
+  foundation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-
-      - name: Check for tabs in C files
+      - name: Install engineering tools
         run: |
-          if grep -rn $'\t' --include="*.c" --include="*.h" .; then
-            echo "ERROR: Tabs found in source files. Use 4 spaces."
-            exit 1
+          sudo apt-get update
+          sudo apt-get install -y clang lld llvm libclang-rt-dev gcc make nasm \
+            grub-pc-bin grub-efi-amd64-bin grub-common xorriso mtools \
+            qemu-system-x86 qemu-system-arm qemu-system-misc ovmf python3 cppcheck shellcheck
+          if ! command -v qemu-system-riscv64 >/dev/null; then
+            sudo apt-get install -y qemu-system-riscv
           fi
-          echo "No tabs found — OK"
-
-      - name: Check for trailing whitespace
+      - name: Build and run bootstrap regression suite
         run: |
-          if grep -rn ' $' --include="*.c" --include="*.h" .; then
-            echo "WARNING: Trailing whitespace found."
-          fi
-          echo "Whitespace check complete"
-
-      - name: Verify all headers have include guards
-        run: |
-          MISSING=0
-          for f in $(find include -name "*.h"); do
-            if ! grep -q "#ifndef" "$f"; then
-              echo "Missing include guard: $f"
-              MISSING=$((MISSING + 1))
-            fi
-          done
-          if [ "$MISSING" -gt 0 ]; then
-            echo "ERROR: $MISSING headers missing include guards"
-            exit 1
-          fi
-          echo "All headers have include guards — OK"
+          python3 tools/audit_tree.py --output build/test-results/file-review.json
+          make check
+          make -j2 all prototypes
+          make test
+          make TOOLCHAIN=gcc BUILD_DIR=build/gcc -j2 all prototypes
+          make static-analysis
+          make fuzz
+          shellcheck scripts/check_deps.sh
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: foundation-evidence
+          path: |
+            build/test-results/
+            build/x86_64/voidkernel.elf
+            build/x86_64/voidkernel.map
+            build/aarch64/voidkernel.elf
+            build/riscv64/voidkernel.elf

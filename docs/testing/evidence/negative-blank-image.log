@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/ilian/Desktop/voidkernel/tests/boot_test.py", line 132, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/ilian/Desktop/voidkernel/tests/boot_test.py", line 110, in main
+    raise RuntimeError(f"Missing boot markers: {missing}; log={log}")
+RuntimeError: Missing boot markers: ['VOIDKERNEL:BOOT_READY arch=x86_64', 'VOIDKERNEL:IDLE_READY', 'VOIDKERNEL:PMM_OK', 'VOIDKERNEL:VMM_GUARDS_OK', 'VOIDKERNEL:EXCEPTION_OK', 'VOIDKERNEL:TIMER_OK', 'firmware=BIOS']; log=build/test-results/x86_64-bios-96M.serial.log

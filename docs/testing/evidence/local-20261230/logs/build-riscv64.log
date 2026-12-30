@@ -1,0 +1,6 @@
+clang --target=riscv64-none-elf -std=gnu17 -O2 -g -ffreestanding -fno-builtin -fno-stack-protector -fno-pie -fno-pic -fno-common -fno-asynchronous-unwind-tables -Wall -Wextra -Werror -Wstrict-prototypes -Wmissing-prototypes -Iinclude -march=rv64imac_zicsr_zifencei -mabi=lp64 -mcmodel=medany -mno-relax -MMD -MP -c arch/riscv64/main.c -o build/local/riscv64/arch/riscv64/main.c.o
+clang --target=riscv64-none-elf -march=rv64imac_zicsr_zifencei -mabi=lp64 -mcmodel=medany -mno-relax -g -c arch/riscv64/boot/entry.S -o build/local/riscv64/arch/riscv64/boot/entry.S.o
+clang --target=riscv64-none-elf -std=gnu17 -O2 -g -ffreestanding -fno-builtin -fno-stack-protector -fno-pie -fno-pic -fno-common -fno-asynchronous-unwind-tables -Wall -Wextra -Werror -Wstrict-prototypes -Wmissing-prototypes -Iinclude -march=rv64imac_zicsr_zifencei -mabi=lp64 -mcmodel=medany -mno-relax -MMD -MP -c lib/string.c -o build/local/riscv64/lib/string.c.o
+ld.lld -m elf64lriscv -T arch/riscv64/linker.ld --no-undefined -z max-page-size=0x1000 \
+    -Map=build/local/riscv64/voidkernel.map -o build/local/riscv64/voidkernel.elf build/local/riscv64/arch/riscv64/boot/entry.S.o build/local/riscv64/arch/riscv64/main.c.o build/local/riscv64/lib/string.c.o
+llvm-objcopy -O binary build/local/riscv64/voidkernel.elf build/local/riscv64/voidkernel.bin

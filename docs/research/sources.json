@@ -1,0 +1,178 @@
+[
+  {
+    "id": "multiboot2",
+    "url": "https://www.gnu.org/software/grub/manual/multiboot2/multiboot.html",
+    "status": 200,
+    "bytes": 127487,
+    "sha256": "36f38b63cc90122ed61c33a54aa24412d9248c4491403a6ecf7a84d7cf919c20",
+    "title": "Multiboot2 Specification version 2.0"
+  },
+  {
+    "id": "seL4",
+    "url": "https://sel4.systems/About/",
+    "status": 200,
+    "bytes": 76750,
+    "sha256": "c6d4de0d0c02baa49a21e909c94dea654fac42bf314e8d869f628be4bec5bd88",
+    "title": "What is seL4? | seL4"
+  },
+  {
+    "id": "exokernel",
+    "url": "https://pdos.csail.mit.edu/exo/",
+    "status": 200,
+    "bytes": 3443,
+    "sha256": "e52b5f29c96a20f397cb38abefeeedea175b4f56fc9e89ee0da0640cdab6db55",
+    "title": "exokernel"
+  },
+  {
+    "id": "multikernel",
+    "url": "https://barrelfish.org/publications/",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "id": "unikernel",
+    "url": "https://mirage.io/",
+    "status": 200,
+    "bytes": 18106,
+    "sha256": "e02f6c1a2d1697d029d74a301fd00cae06b5d956a563588fcfd46dc6c040debe",
+    "title": "Welcome to MirageOS"
+  },
+  {
+    "id": "hybrid",
+    "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/overview-of-windows-components",
+    "status": 200,
+    "bytes": 48085,
+    "sha256": "57e89ec315593f4c2e632c8295cc0a43d79d777662b2067d35be1a113a287261",
+    "title": "Overview of Windows Components - Windows drivers | Microsoft Learn"
+  },
+  {
+    "id": "linux-modules",
+    "url": "https://docs.kernel.org/kbuild/modules.html",
+    "status": 200,
+    "bytes": 33418,
+    "sha256": "c914d4140c4fe8519fc96f93733372ed8341a7283cab3af4bb2cd0cfbc7a434c",
+    "title": "Building External Modules &#8212; The Linux Kernel  documentation"
+  },
+  {
+    "id": "qemu-arm-virt",
+    "url": "https://www.qemu.org/docs/master/system/arm/virt.html",
+    "status": 200,
+    "bytes": 41975,
+    "sha256": "f3f4ea924f8e2245e84f24ed61956354ea89c3e3f4ddaec0dad6c02663cb5013",
+    "title": "\u2018virt\u2019 generic virtual platform (virt) &mdash; QEMU  documentation"
+  },
+  {
+    "id": "arm64-boot",
+    "url": "https://docs.kernel.org/arch/arm64/booting.html",
+    "status": 200,
+    "bytes": 41191,
+    "sha256": "c94f596bd51f847f68283e726073304c1c7531bf28a7249bf68fa35548d9e2f8",
+    "title": "Booting AArch64 Linux &#8212; The Linux Kernel  documentation"
+  },
+  {
+    "id": "arm64-abi",
+    "url": "https://raw.githubusercontent.com/ARM-software/abi-aa/main/aapcs64/aapcs64.rst",
+    "status": 200,
+    "bytes": 201224,
+    "sha256": "27a16f537e7085229245dac14fef931f61dafd9c7c7aa16e03b9f264fad693cb",
+    "title": "arm64-abi"
+  },
+  {
+    "id": "psci",
+    "url": "https://docs.trustedfirmware.org/en/latest/components/psci-lib-integration-guide.html",
+    "error": "<urlopen error [Errno 11001] getaddrinfo failed>"
+  },
+  {
+    "id": "devicetree",
+    "url": "https://devicetree-specification.readthedocs.io/en/stable/devicetree-basics.html",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "id": "android-boot",
+    "url": "https://source.android.com/docs/core/architecture/bootloader/locking_unlocking",
+    "status": 200,
+    "bytes": 192998,
+    "sha256": "b337108ded5ff14cad0b8a3de402c9bde88c6ea33db48117c0cd443ec4cbdd47",
+    "title": "Lock and unlock the bootloader &nbsp;|&nbsp; Android OS core topics &nbsp;|&nbsp; Android Open Source Project"
+  },
+  {
+    "id": "android-hal",
+    "url": "https://source.android.com/docs/core/architecture/hal",
+    "status": 200,
+    "bytes": 190363,
+    "sha256": "4556deb5c75717f2708923d7eb176833410b4dd4346df0fd9632d62d440f16e6",
+    "title": "Hardware abstraction layer (HAL) overview &nbsp;|&nbsp; Android OS core topics &nbsp;|&nbsp; Android Open Source Project"
+  },
+  {
+    "id": "android-verified-boot",
+    "url": "https://source.android.com/docs/security/features/verifiedboot",
+    "error": "Remote end closed connection without response"
+  },
+  {
+    "id": "uefi",
+    "url": "https://uefi.org/specifications",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "id": "riscv",
+    "url": "https://docs.riscv.org/reference/isa/priv/priv-index.html",
+    "status": 200,
+    "bytes": 413,
+    "sha256": "d8088e791e9a9382296d81ebd9bf0b4c3b66b048d9866d476556cdc9b9db0ce6",
+    "title": "Redirecting to isa v20260120"
+  },
+  {
+    "id": "clang-cross",
+    "url": "https://clang.llvm.org/docs/CrossCompilation.html",
+    "status": 200,
+    "bytes": 51083,
+    "sha256": "a71fe76bac5d2577fb3082fbece407e30255f3c7d4cba07ae303bd8771616f6c",
+    "title": "Cross-compilation using Clang - Clang"
+  },
+  {
+    "id": "llvm-fuzzer",
+    "url": "https://llvm.org/docs/LibFuzzer.html",
+    "status": 200,
+    "bytes": 134536,
+    "sha256": "7c77c1a0db1492b2e06e18313966859eb9bc9bf0f103c93fee18ad7b8d5035ee",
+    "title": "libFuzzer \u2013 a library for coverage-guided fuzz testing. - LLVM"
+  },
+  {
+    "id": "vulkan",
+    "url": "https://docs.vulkan.org/spec/latest/index.html",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "id": "wine",
+    "url": "https://www.winehq.org/about",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "id": "proton",
+    "url": "https://raw.githubusercontent.com/ValveSoftware/Proton/proton_10.0/README.md",
+    "status": 200,
+    "bytes": 16390,
+    "sha256": "da4ce253d32f9b3e4883da6232c3fcae8e195709512f65ce29b26f8b92dfa9a3",
+    "title": "proton"
+  },
+  {
+    "id": "fex",
+    "url": "https://fex-emu.com/",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "id": "wasm",
+    "url": "https://wasi.dev/",
+    "status": 200,
+    "bytes": 19006,
+    "sha256": "e811ab1a9ce57ee4dcef1a6007f82bf4f3ad2c7b5b97b88529145e267afefe24",
+    "title": "Introduction \u00b7 WASI.dev"
+  },
+  {
+    "id": "codex-skills",
+    "url": "https://developers.openai.com/codex/skills/",
+    "status": 200,
+    "bytes": 455313,
+    "sha256": "3303521931edebe66e44d5602df0461a1358f66932ab492a56a1cd6c44d27858",
+    "title": "Build skills | ChatGPT Learn"
+  }
+]

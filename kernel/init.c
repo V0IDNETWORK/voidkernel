@@ -1,189 +1,57 @@
-/**
- * @file kernel/init.c
- * @brief Kernel subsystem initialization sequence
- *
- * Controls the order in which all kernel subsystems are brought online.
- * The ordering is critical — some subsystems depend on others being ready.
- *
- * Initialization order:
- *   1.  Serial driver  — output channel for all subsequent messages
- *   2.  VGA driver     — visual output
- *   3.  Logging        — structured log output
- *   4.  GDT            — 64-bit segment descriptors + TSS
- *   5.  IDT + ISRs     — interrupt handling infrastructure
- *   6.  PMM            — physical memory management
- *   7.  VMM            — virtual memory / paging
- *   8.  Timer (PIT)    — system clock, tick counter
- *   9.  Keyboard       — PS/2 keyboard input
- *   10. VFS            — virtual filesystem
- *   11. Process mgr    — process control blocks
- *   12. Scheduler      — CPU scheduling
- *   13. Syscall layer  — user-kernel interface
- *
- * @author V0IDNETWORK <ilianothingg@gmail.com>
- * @license MIT
- */
-
+/** @file Validated single-CPU x86 bootstrap. Copyright V0IDNETWORK. MIT. */
+#include <kernel/init.h>
 #include <kernel/log.h>
 #include <kernel/panic.h>
+#include <boot/info.h>
+#include <hal/cpu.h>
 #include <arch/x86_64/gdt.h>
 #include <arch/x86_64/idt.h>
+#include <arch/x86_64/isr.h>
 #include <mm/pmm.h>
 #include <mm/vmm.h>
 #include <drivers/serial.h>
 #include <drivers/vga.h>
 #include <drivers/timer.h>
 #include <drivers/keyboard.h>
-#include <fs/vfs.h>
-#include <proc/process.h>
-#include <sched/scheduler.h>
-#include <sys/syscall.h>
-#include <kernel/types.h>
+extern uint8_t __kernel_start[], __kernel_end[];
+static boot_info_t boot_info;
 
-/* ==========================================================================
- * Internal: Print a banner on boot
- * ========================================================================== */
-
-static void print_boot_banner(void)
+void kernel_init(uint64_t boot_data)
 {
-    vga_set_color(VGA_COLOR_LIGHT_CYAN, VGA_COLOR_BLACK);
-    klog_raw(
-        "\n"
-        "  ██╗   ██╗ ██████╗ ██╗██████╗ ██╗  ██╗███████╗██████╗ ███╗   ██╗███████╗██╗\n"
-        "  ██║   ██║██╔═══██╗██║██╔══██╗██║ ██╔╝██╔════╝██╔══██╗████╗  ██║██╔════╝██║\n"
-        "  ██║   ██║██║   ██║██║██║  ██║█████╔╝ █████╗  ██████╔╝██╔██╗ ██║█████╗  ██║\n"
-        "  ╚██╗ ██╔╝██║   ██║██║██║  ██║██╔═██╗ ██╔══╝  ██╔══██╗██║╚██╗██║██╔══╝  ██║\n"
-        "   ╚████╔╝ ╚██████╔╝██║██████╔╝██║  ██╗███████╗██║  ██║██║ ╚████║███████╗███████╗\n"
-        "    ╚═══╝   ╚═════╝ ╚═╝╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝╚══════╝\n"
-        "\n"
-    );
-    vga_set_color(VGA_COLOR_DARK_GREY, VGA_COLOR_BLACK);
-    klog_raw("  x86_64 Kernel  |  Stage 1: Foundation  |  V0IDNETWORK x AI\n");
-    klog_raw("  https://github.com/V0IDNETWORK  |  https://voidnetwork.ir\n");
-    klog_raw("\n");
-    vga_set_color(VGA_COLOR_WHITE, VGA_COLOR_BLACK);
-}
-
-/* ==========================================================================
- * Public API
- * ========================================================================== */
-
-/**
- * @brief Initialize all kernel subsystems in dependency order
- *
- * @param mb2_phys  Physical address of Multiboot2 info structure
- */
-void kernel_init(uint64_t mb2_phys)
-{
-    /* ------------------------------------------------------------------
-     * Stage 1: Serial port — must be first (no other output yet)
-     * ------------------------------------------------------------------ */
-    status_t serial_ok = serial_init(COM1_BASE);
-    (void)serial_ok;   /* Non-fatal if COM1 not present (e.g., headless QEMU) */
-
-    /* ------------------------------------------------------------------
-     * Stage 2: VGA text mode
-     * ------------------------------------------------------------------ */
-    vga_init();
-
-    /* ------------------------------------------------------------------
-     * Stage 3: Logging subsystem
-     * ------------------------------------------------------------------ */
+    cpu_disable_interrupts();
+    if (serial_init(COM1_BASE) != STATUS_OK) {
+        for (;;) { cpu_halt(); }
+    }
     log_init(LOG_DEBUG);
-
-    /* Print the boot banner */
-    print_boot_banner();
-
-    /* ------------------------------------------------------------------
-     * Stage 4: GDT — reload segment descriptors, set up TSS
-     * ------------------------------------------------------------------ */
-    KLOG_INFO("Initializing GDT...");
+    klog_raw("VOIDKERNEL:EARLY arch=x86_64\n");
     gdt_init();
-    KLOG_OK("GDT loaded (kernel/user code+data, TSS)");
-
-    /* ------------------------------------------------------------------
-     * Stage 5: IDT + ISRs + PIC remapping
-     * ------------------------------------------------------------------ */
-    KLOG_INFO("Initializing IDT...");
     idt_init();
-    KLOG_OK("IDT loaded, PIC remapped (IRQ→INT 32-47)");
-
-    /* ------------------------------------------------------------------
-     * Stage 6: Physical Memory Manager
-     * ------------------------------------------------------------------ */
-    KLOG_INFO("Initializing PMM...");
-    pmm_init(mb2_phys);
-
-    pmm_stats_t pmm_stats;
-    pmm_get_stats(&pmm_stats);
-    KLOG_OK("PMM initialized: %lu MiB total, %lu MiB free",
-            pmm_stats.total_bytes  / (1024 * 1024),
-            pmm_stats.free_bytes   / (1024 * 1024));
-
-    /* ------------------------------------------------------------------
-     * Stage 7: Virtual Memory Manager
-     * ------------------------------------------------------------------ */
-    KLOG_INFO("Initializing VMM...");
-    vmm_init();
-    KLOG_OK("VMM initialized, NX bit enabled");
-
-    /* ------------------------------------------------------------------
-     * Stage 8: PIT Timer
-     * ------------------------------------------------------------------ */
-    KLOG_INFO("Initializing PIT timer at %d Hz...", TIMER_HZ);
-    timer_init();
-    KLOG_OK("PIT timer initialized (%d ms tick interval)", 1000 / TIMER_HZ);
-
-    /* ------------------------------------------------------------------
-     * Stage 9: PS/2 Keyboard
-     * ------------------------------------------------------------------ */
-    KLOG_INFO("Initializing PS/2 keyboard...");
+    isr_install_handlers();
+    if (!IS_ALIGNED(boot_data, 8) || boot_data < PAGE_SIZE ||
+        boot_data > PMM_BOOTSTRAP_LIMIT - 8) { PANIC("Invalid boot pointer"); }
+    status_t status = boot_parse_multiboot2((const void *)boot_data,
+                                           PMM_BOOTSTRAP_LIMIT - boot_data, &boot_info);
+    if (status != STATUS_OK) { PANIC("Invalid Multiboot2 information: %d", status); }
+    if (boot_info.text_console) { vga_init(); }
+    if (boot_reserve(&boot_info, 0, 0x100000) != STATUS_OK ||
+        boot_reserve(&boot_info, (uint64_t)__kernel_start,
+                     (uint64_t)__kernel_end - (uint64_t)__kernel_start) != STATUS_OK ||
+        boot_reserve(&boot_info, boot_data, boot_info.source_bytes) != STATUS_OK) {
+        PANIC("Boot reservation capacity exceeded");
+    }
+    status = pmm_init(&boot_info, PMM_BOOTSTRAP_LIMIT);
+    if (status != STATUS_OK) { PANIC("No safe bootstrap RAM: %d", status); }
+    vmm_init(); /* Adopts existing supervisor-only identity map; not isolation. */
+    pmm_stats_t stats;
+    pmm_get_stats(&stats);
+    KLOG_INFO("PMM usable=%lu KiB free=%lu KiB mapped_limit=%lu MiB",
+              stats.total_bytes / 1024, stats.free_bytes / 1024,
+              (uint64_t)PMM_BOOTSTRAP_LIMIT / (1024 * 1024));
+    KLOG_INFO("Kernel physical=[%lx,%lx) bytes=%lu", (uint64_t)__kernel_start,
+              (uint64_t)__kernel_end, (uint64_t)__kernel_end - (uint64_t)__kernel_start);
+    timer_init(); /* Sole owner of IRQ0. Scheduler prototype is not activated. */
     keyboard_init();
-    KLOG_OK("Keyboard driver ready");
-
-    /* ------------------------------------------------------------------
-     * Stage 10: Enable interrupts
-     * (Done after all handlers are registered)
-     * ------------------------------------------------------------------ */
-    KLOG_INFO("Enabling hardware interrupts...");
+    KLOG_INFO("VOIDKERNEL:BOOT_READY arch=x86_64 firmware=%s",
+              boot_info.efi ? "UEFI" : "BIOS");
     cpu_enable_interrupts();
-    KLOG_OK("Interrupts enabled");
-
-    /* ------------------------------------------------------------------
-     * Stage 11: Virtual Filesystem
-     * ------------------------------------------------------------------ */
-    KLOG_INFO("Initializing VFS...");
-    vfs_init();
-    KLOG_OK("VFS initialized");
-
-    /* ------------------------------------------------------------------
-     * Stage 12: Process Manager
-     * ------------------------------------------------------------------ */
-    KLOG_INFO("Initializing process manager...");
-    proc_init();
-    KLOG_OK("Process manager initialized (idle PID=0 created)");
-
-    /* ------------------------------------------------------------------
-     * Stage 13: Scheduler
-     * ------------------------------------------------------------------ */
-    KLOG_INFO("Initializing scheduler...");
-    sched_init();
-    KLOG_OK("Scheduler initialized (round-robin, %d tick slice)",
-            SCHED_TIME_SLICE_DEFAULT);
-
-    /* ------------------------------------------------------------------
-     * Stage 14: Syscall layer
-     * ------------------------------------------------------------------ */
-    KLOG_INFO("Initializing syscall layer...");
-    syscall_init();
-    KLOG_OK("Syscall layer ready (INT 0x80, %d handlers)", SYSCALL_MAX);
-
-    /* ------------------------------------------------------------------
-     * Done — print summary
-     * ------------------------------------------------------------------ */
-    vga_set_color(VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
-    klog_raw("\n========================================\n");
-    klog_raw("  VoidKernel Stage 1 boot complete!\n");
-    klog_raw("========================================\n\n");
-    vga_set_color(VGA_COLOR_WHITE, VGA_COLOR_BLACK);
 }

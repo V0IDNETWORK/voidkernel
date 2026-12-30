@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.asm text eol=lf
+*.S text eol=lf
+*.ld text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+Makefile text eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+# Preserve exact raw emulator/compiler evidence, including CR and trailing spaces.
+*.log -text -whitespace
+*.png -text

@@ -47,7 +47,6 @@ int ksnprintf(char *buf, size_t size, const char *fmt, ...) PRINTF_FMT(3, 4);
 /**
  * @brief va_list variant of kprintf
  */
-#include <stdarg.h>
 int kvprintf(const char *fmt, __builtin_va_list args);
 
 /**

@@ -1,373 +1,130 @@
-/**
- * @file mm/pmm.c
- * @brief Physical Memory Manager — bitmap-based frame allocator
- *
- * Design decisions:
- *
- *   - BITMAP: One bit per 4 KiB frame. Bit=0 means FREE, Bit=1 means USED.
- *     A 64-bit uint64_t word covers 64 frames = 256 KiB of physical memory.
- *     For 4 GiB of RAM: bitmap size = 4 GiB / 4 KiB / 8 = 131072 bytes = 128 KiB.
- *
- *   - BITMAP STORAGE: The bitmap itself is placed at the first suitable
- *     physical address after the kernel image. It is then marked as used.
- *
- *   - FIRST-FIT: pmm_alloc_frame() uses a first-fit search. This is O(n)
- *     in the worst case but simple and sufficient for early boot.
- *     A future improvement would maintain a free-list or buddy system.
- *
- *   - SAFETY: All public functions validate inputs. Double-free and
- *     out-of-range accesses are detected and ignored with a warning.
- *
- * @author V0IDNETWORK <ilianothingg@gmail.com>
- * @license MIT
- */
-
+/** @file Physical allocator over normalized RAM. Copyright V0IDNETWORK. MIT. */
 #include <mm/pmm.h>
-#include <kernel/types.h>
-
-/* ==========================================================================
- * Multiboot2 Tag Types
- * ========================================================================== */
-
-#define MB2_TAG_TYPE_MMAP   6   /**< Memory map tag type */
-#define MB2_TAG_ALIGN       8   /**< All Multiboot2 tags are 8-byte aligned */
-
-/* ==========================================================================
- * PMM Internal State
- * ========================================================================== */
-
-/** Bits per bitmap word (uint64_t) */
-#define BITS_PER_WORD   64
-
-/** Maximum physical memory supported: 512 GiB (covers all practical hardware) */
-#define PMM_MAX_PHYS    (512ULL * 1024 * 1024 * 1024)
-
-/** Maximum number of frames */
-#define PMM_MAX_FRAMES  (PMM_MAX_PHYS / PAGE_SIZE)
-
-/** Maximum bitmap size in bytes */
-#define PMM_BITMAP_SIZE (PMM_MAX_FRAMES / 8)
-
-/** Maximum bitmap size in uint64_t words */
-#define PMM_BITMAP_WORDS (PMM_BITMAP_SIZE / sizeof(uint64_t))
-
-/* The bitmap is placed statically in BSS.
- * This reserves 512 GiB / 4 KiB / 8 = 16 MiB of BSS.
- * We declare it as a flat array and only use up to pmm_total_frames bits. */
-static uint64_t pmm_bitmap[PMM_BITMAP_WORDS];
-
-/** Total number of physical page frames discovered */
-static uint64_t pmm_total_frames = 0;
-
-/** Number of currently free frames */
-static uint64_t pmm_free_count = 0;
-
-/** Physical address of the kernel image start (exported from linker script) */
-extern uint64_t __kernel_start;
-
-/** Physical address of the kernel image end (exported from linker script) */
-extern uint64_t __kernel_end;
-
-/* ==========================================================================
- * Bitmap Manipulation Macros
- * ========================================================================== */
-
-/** Get the word index in the bitmap for frame number pfn */
-#define BITMAP_WORD(pfn)    ((pfn) / BITS_PER_WORD)
-
-/** Get the bit index within the word for frame number pfn */
-#define BITMAP_BIT(pfn)     ((pfn) % BITS_PER_WORD)
-
-/** Test if frame pfn is marked as used (bit=1) */
-#define BITMAP_TEST(pfn)    \
-    ((pmm_bitmap[BITMAP_WORD(pfn)] >> BITMAP_BIT(pfn)) & 1ULL)
-
-/** Set frame pfn as used (bit=1) */
-#define BITMAP_SET(pfn)     \
-    (pmm_bitmap[BITMAP_WORD(pfn)] |= (1ULL << BITMAP_BIT(pfn)))
-
-/** Clear frame pfn as free (bit=0) */
-#define BITMAP_CLEAR(pfn)   \
-    (pmm_bitmap[BITMAP_WORD(pfn)] &= ~(1ULL << BITMAP_BIT(pfn)))
-
-/* ==========================================================================
- * Internal Helpers
- * ========================================================================== */
-
-/**
- * @brief Mark a range of physical frames as USED in the bitmap
- *
- * @param base   Physical base address (will be page-aligned down)
- * @param length Number of bytes to mark as used
- */
-static void pmm_mark_used(phys_addr_t base, uint64_t length)
+#include <hal/cpu.h>
+#include <lib/string.h>
+#define MAX_FRAMES (PMM_BOOTSTRAP_LIMIT / PAGE_SIZE)
+#define BITMAP_BYTES (MAX_FRAMES / 8)
+/* Eligibility is separate from allocation ownership: reserved RAM cannot be freed. */
+static uint8_t eligible[BITMAP_BYTES];
+static uint8_t allocated[BITMAP_BYTES];
+static uint64_t frame_limit, usable_count, free_count;
+static bool bit(const uint8_t *map, uint64_t frame)
 {
-    /* Align base down to page boundary */
-    uint64_t start_pfn = PHYS_TO_PFN(base);
-    /* Align end up to page boundary */
-    uint64_t end_pfn   = PHYS_TO_PFN(ALIGN_UP(base + length, PAGE_SIZE));
-
-    for (uint64_t pfn = start_pfn; pfn < end_pfn && pfn < pmm_total_frames; pfn++) {
-        if (!BITMAP_TEST(pfn)) {
-            BITMAP_SET(pfn);
-            if (pmm_free_count > 0) {
-                pmm_free_count--;
-            }
-        }
+    return (map[frame / 8] & (1U << (frame % 8))) != 0;
+}
+static void set(uint8_t *map, uint64_t frame, bool value)
+{
+    uint8_t mask = (uint8_t)(1U << (frame % 8));
+    if (value) { map[frame / 8] |= mask; }
+    else { map[frame / 8] &= (uint8_t)~mask; }
+}
+static void mark_region(const boot_region_t *region, bool available, uint64_t ceiling)
+{
+    if (region->base >= ceiling) { return; }
+    uint64_t end = MIN(region->base + region->length, ceiling);
+    uint64_t first = region->base / PAGE_SIZE;
+    uint64_t last = end / PAGE_SIZE;
+    if (available) {
+        if (region->base % PAGE_SIZE) { ++first; }
+    } else if (end % PAGE_SIZE) { ++last; }
+    for (uint64_t frame = first; frame < last; ++frame) {
+        set(eligible, frame, available);
     }
 }
 
-/**
- * @brief Mark a range of physical frames as FREE in the bitmap
- *
- * @param base   Physical base address (will be page-aligned up)
- * @param length Number of bytes to mark as free
- */
-static void pmm_mark_free(phys_addr_t base, uint64_t length)
+status_t pmm_init(const boot_info_t *info, uint64_t mapped_limit)
 {
-    /* Align both ends inward to avoid partially-used frames */
-    uint64_t start_pfn = PHYS_TO_PFN(ALIGN_UP(base, PAGE_SIZE));
-    uint64_t end_pfn   = PHYS_TO_PFN(ALIGN_DOWN(base + length, PAGE_SIZE));
-
-    for (uint64_t pfn = start_pfn; pfn < end_pfn && pfn < pmm_total_frames; pfn++) {
-        if (BITMAP_TEST(pfn)) {
-            BITMAP_CLEAR(pfn);
-            pmm_free_count++;
+    /* Reinitialization while frames are live is not supported. Boot-only API. */
+    frame_limit = usable_count = free_count = 0;
+    memset(eligible, 0, sizeof(eligible));
+    memset(allocated, 0, sizeof(allocated));
+    if (!info || !info->region_count || info->region_count > BOOT_MAX_REGIONS ||
+        info->reserved_count > BOOT_MAX_RESERVED || mapped_limit < PAGE_SIZE) {
+        return STATUS_INVALID;
+    }
+    uint64_t ceiling = ALIGN_DOWN(MIN(mapped_limit, PMM_BOOTSTRAP_LIMIT), PAGE_SIZE);
+    for (size_t i = 0; i < info->region_count + info->reserved_count; ++i) {
+        const boot_region_t *region = i < info->region_count ? &info->regions[i] :
+                                      &info->reserved[i - info->region_count];
+        if (!region->length || region->base > UINT64_MAX - region->length) {
+            return STATUS_INVALID;
         }
     }
+    for (size_t i = 0; i < info->region_count; ++i) {
+        if (info->regions[i].type == BOOT_MEMORY_AVAILABLE) {
+            mark_region(&info->regions[i], true, ceiling);
+        }
+    }
+    /* Reserved descriptors win, independent of firmware descriptor order. */
+    for (size_t i = 0; i < info->region_count; ++i) {
+        if (info->regions[i].type != BOOT_MEMORY_AVAILABLE) {
+            mark_region(&info->regions[i], false, ceiling);
+        }
+    }
+    for (size_t i = 0; i < info->reserved_count; ++i) {
+        mark_region(&info->reserved[i], false, ceiling);
+    }
+    set(eligible, 0, false);
+    frame_limit = ceiling / PAGE_SIZE;
+    for (uint64_t frame = 1; frame < frame_limit; ++frame) {
+        if (bit(eligible, frame)) { ++usable_count; }
+    }
+    free_count = usable_count;
+    return free_count ? STATUS_OK : STATUS_NO_MEMORY;
 }
 
-/* ==========================================================================
- * Public API
- * ========================================================================== */
-
-/**
- * @brief Initialize the physical memory manager from Multiboot2 info
- */
-void pmm_init(uint64_t mb2_phys)
-{
-    mb2_info_t       *mb2  = (mb2_info_t *)mb2_phys;
-    mb2_mmap_tag_t   *mmap = NULL;
-
-    /* -----------------------------------------------------------------------
-     * Step 1: Initialize the bitmap — mark everything as USED initially.
-     * We will selectively free usable regions below.
-     * ----------------------------------------------------------------------- */
-    for (uint64_t i = 0; i < PMM_BITMAP_WORDS; i++) {
-        pmm_bitmap[i] = ~0ULL;   /* All bits = 1 = USED */
-    }
-
-    /* -----------------------------------------------------------------------
-     * Step 2: Walk Multiboot2 tags to find the memory map tag
-     * Tags are stored sequentially after the mb2_info header, 8-byte aligned.
-     * ----------------------------------------------------------------------- */
-    uint64_t offset = sizeof(mb2_info_t);
-    uint64_t total  = mb2->total_size;
-
-    while (offset < total) {
-        mb2_tag_header_t *tag = (mb2_tag_header_t *)(mb2_phys + offset);
-
-        if (tag->type == 0) {
-            break;  /* End tag */
-        }
-
-        if (tag->type == MB2_TAG_TYPE_MMAP) {
-            mmap = (mb2_mmap_tag_t *)tag;
-        }
-
-        /* Advance to next tag (8-byte aligned) */
-        offset += ALIGN_UP(tag->size, MB2_TAG_ALIGN);
-    }
-
-    if (mmap == NULL) {
-        /* No memory map — cannot initialize PMM safely */
-        return;
-    }
-
-    /* -----------------------------------------------------------------------
-     * Step 3: Find highest physical address to size the bitmap
-     * ----------------------------------------------------------------------- */
-    uint64_t n_entries = (mmap->size - sizeof(mb2_mmap_tag_t)) / mmap->entry_size;
-    uint64_t highest   = 0;
-
-    for (uint64_t i = 0; i < n_entries; i++) {
-        mmap_entry_t *e = (mmap_entry_t *)((uint8_t *)mmap->entries
-                                            + i * mmap->entry_size);
-        uint64_t top = e->base + e->length;
-        if (top > highest) {
-            highest = top;
-        }
-    }
-
-    pmm_total_frames = PHYS_TO_PFN(ALIGN_UP(highest, PAGE_SIZE));
-    if (pmm_total_frames > PMM_MAX_FRAMES) {
-        pmm_total_frames = PMM_MAX_FRAMES;
-    }
-
-    pmm_free_count = 0;
-
-    /* -----------------------------------------------------------------------
-     * Step 4: Free all usable (AVAILABLE) regions
-     * ----------------------------------------------------------------------- */
-    for (uint64_t i = 0; i < n_entries; i++) {
-        mmap_entry_t *e = (mmap_entry_t *)((uint8_t *)mmap->entries
-                                            + i * mmap->entry_size);
-        if (e->type == MMAP_TYPE_AVAILABLE) {
-            pmm_mark_free(e->base, e->length);
-        }
-    }
-
-    /* -----------------------------------------------------------------------
-     * Step 5: Re-mark frame 0 (physical address 0x0000) as used
-     * The zero page is reserved — NULL pointers should never be valid.
-     * ----------------------------------------------------------------------- */
-    BITMAP_SET(0);
-    if (pmm_free_count > 0) pmm_free_count--;
-
-    /* -----------------------------------------------------------------------
-     * Step 6: Re-mark the kernel image as used
-     * The kernel is loaded at __kernel_start and ends at __kernel_end.
-     * ----------------------------------------------------------------------- */
-    phys_addr_t kstart = (phys_addr_t)&__kernel_start;
-    phys_addr_t kend   = (phys_addr_t)&__kernel_end;
-    pmm_mark_used(kstart, kend - kstart);
-
-    /* -----------------------------------------------------------------------
-     * Step 7: Re-mark the Multiboot2 info structure as used
-     * (So we don't accidentally overwrite it before we're done with it)
-     * ----------------------------------------------------------------------- */
-    pmm_mark_used(mb2_phys, mb2->total_size);
-
-    /* -----------------------------------------------------------------------
-     * Step 8: Re-mark the PMM bitmap itself as used
-     * The bitmap is in BSS which is already covered by the kernel image,
-     * but we mark it explicitly for clarity.
-     * ----------------------------------------------------------------------- */
-    pmm_mark_used((phys_addr_t)pmm_bitmap,
-                  PMM_BITMAP_WORDS * sizeof(uint64_t));
-}
-
-/**
- * @brief Allocate a single physical frame (4 KiB) — first-fit
- */
-phys_addr_t pmm_alloc_frame(void)
-{
-    if (pmm_free_count == 0) {
-        return 0;   /* Out of memory */
-    }
-
-    /* Search bitmap word by word — skip fully-used words quickly */
-    uint64_t total_words = BITMAP_WORD(pmm_total_frames - 1) + 1;
-
-    for (uint64_t w = 0; w < total_words; w++) {
-        if (pmm_bitmap[w] == ~0ULL) {
-            continue;   /* All frames in this word are used */
-        }
-
-        /* Find first zero bit in this word */
-        uint64_t word = pmm_bitmap[w];
-        uint64_t bit  = __builtin_ctzll(~word);   /* ctz on inverted = first 0 */
-        uint64_t pfn  = w * BITS_PER_WORD + bit;
-
-        if (pfn >= pmm_total_frames) {
-            break;
-        }
-
-        /* Mark as used */
-        BITMAP_SET(pfn);
-        pmm_free_count--;
-
-        return PFN_TO_PHYS(pfn);
-    }
-
-    return 0;   /* Should not reach here if pmm_free_count > 0 */
-}
-
-/**
- * @brief Allocate N contiguous physical frames
- */
 phys_addr_t pmm_alloc_frames(uint64_t count)
 {
-    if (count == 0 || pmm_free_count < count) {
-        return 0;
-    }
-
-    /* Simple linear scan for a contiguous run */
-    uint64_t run_start = 0;
-    uint64_t run_len   = 0;
-
-    for (uint64_t pfn = 0; pfn < pmm_total_frames; pfn++) {
-        if (!BITMAP_TEST(pfn)) {
-            if (run_len == 0) {
-                run_start = pfn;
+    uint64_t flags = cpu_irq_save();
+    phys_addr_t result = 0;
+    if (count && count <= free_count) {
+        uint64_t run = 0;
+        for (uint64_t frame = 1; frame < frame_limit; ++frame) {
+            if (bit(eligible, frame) && !bit(allocated, frame)) { ++run; }
+            else { run = 0; }
+            if (run == count) {
+                uint64_t first = frame + 1 - count;
+                for (uint64_t i = first; i <= frame; ++i) { set(allocated, i, true); }
+                free_count -= count;
+                result = PFN_TO_PHYS(first);
+                break;
             }
-            run_len++;
-            if (run_len == count) {
-                /* Found a sufficient run — mark all as used */
-                for (uint64_t i = 0; i < count; i++) {
-                    BITMAP_SET(run_start + i);
-                }
-                pmm_free_count -= count;
-                return PFN_TO_PHYS(run_start);
-            }
-        } else {
-            run_len = 0;   /* Reset run on used frame */
         }
     }
-
-    return 0;   /* Could not find contiguous run */
+    cpu_irq_restore(flags);
+    return result;
 }
-
-/**
- * @brief Free a single physical frame
- */
-void pmm_free_frame(phys_addr_t addr)
-{
-    uint64_t pfn = PHYS_TO_PFN(addr);
-
-    if (pfn == 0 || pfn >= pmm_total_frames) {
-        return;   /* Invalid address */
-    }
-
-    if (!BITMAP_TEST(pfn)) {
-        return;   /* Double-free detected — silently ignore */
-    }
-
-    BITMAP_CLEAR(pfn);
-    pmm_free_count++;
-}
-
-/**
- * @brief Free N contiguous physical frames
- */
+phys_addr_t pmm_alloc_frame(void) { return pmm_alloc_frames(1); }
 void pmm_free_frames(phys_addr_t addr, uint64_t count)
 {
-    for (uint64_t i = 0; i < count; i++) {
-        pmm_free_frame(addr + i * PAGE_SIZE);
+    if (!IS_ALIGNED(addr, PAGE_SIZE) || !count) { return; }
+    uint64_t first = PHYS_TO_PFN(addr);
+    if (!first || first >= frame_limit || count > frame_limit - first) { return; }
+    uint64_t flags = cpu_irq_save();
+    for (uint64_t i = first; i < first + count; ++i) {
+        if (bit(eligible, i) && bit(allocated, i)) {
+            set(allocated, i, false);
+            ++free_count;
+        }
     }
+    cpu_irq_restore(flags);
 }
-
-/**
- * @brief Fill a pmm_stats_t with current statistics
- */
+void pmm_free_frame(phys_addr_t addr) { pmm_free_frames(addr, 1); }
 void pmm_get_stats(pmm_stats_t *stats)
 {
-    if (stats == NULL) return;
-
-    stats->total_frames    = pmm_total_frames;
-    stats->free_frames     = pmm_free_count;
-    stats->used_frames     = pmm_total_frames - pmm_free_count;
-    stats->reserved_frames = 0;   /* Not separately tracked yet */
-    stats->total_bytes     = pmm_total_frames * PAGE_SIZE;
-    stats->free_bytes      = pmm_free_count   * PAGE_SIZE;
+    if (!stats) { return; }
+    uint64_t flags = cpu_irq_save();
+    *stats = (pmm_stats_t){usable_count, free_count, usable_count - free_count,
+                         frame_limit - usable_count, usable_count * PAGE_SIZE,
+                         free_count * PAGE_SIZE};
+    cpu_irq_restore(flags);
 }
-
-/**
- * @brief Check whether a physical address frame is free
- */
 bool pmm_is_free(phys_addr_t addr)
 {
-    uint64_t pfn = PHYS_TO_PFN(addr);
-    if (pfn >= pmm_total_frames) return false;
-    return !BITMAP_TEST(pfn);
+    uint64_t frame = PHYS_TO_PFN(addr);
+    if (!IS_ALIGNED(addr, PAGE_SIZE) || !frame || frame >= frame_limit) { return false; }
+    uint64_t flags = cpu_irq_save();
+    bool result = bit(eligible, frame) && !bit(allocated, frame);
+    cpu_irq_restore(flags);
+    return result;
 }

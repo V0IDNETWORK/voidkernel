@@ -1,0 +1,21 @@
+bash scripts/check_deps.sh
+Required: clang                      /usr/bin/clang
+Required: ld.lld                     /usr/bin/ld.lld
+Required: llvm-objcopy               /usr/bin/llvm-objcopy
+Required: gcc                        /usr/bin/gcc
+Required: make                       /usr/bin/make
+Required: nasm                       /usr/bin/nasm
+Required: grub-mkrescue              /usr/bin/grub-mkrescue
+Required: grub-file                  /usr/bin/grub-file
+Required: xorriso                    /usr/bin/xorriso
+Required: mcopy                      /usr/bin/mcopy
+Required: qemu-system-x86_64         /usr/bin/qemu-system-x86_64
+Required: qemu-system-aarch64        /usr/bin/qemu-system-aarch64
+Required: python3                    /usr/bin/python3
+Analysis: gdb available
+Analysis: gdb-multiarch available
+Analysis: llvm-dwarfdump available
+Analysis: llvm-cov available
+Analysis: llvm-profdata available
+Analysis: cppcheck available
+Analysis: shellcheck available

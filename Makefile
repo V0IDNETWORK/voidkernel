@@ -1,301 +1,172 @@
-# =============================================================================
-# VoidKernel — Master Makefile
-#
-# Targets:
-#   all       — Build the kernel ELF
-#   iso       — Build a bootable ISO image
-#   run       — Run in QEMU (requires iso)
-#   debug     — Run in QEMU with GDB server on :1234
-#   clean     — Remove build artifacts
-#   distclean — Remove all generated files including ISO
-#   check     — Verify build dependencies
-#
-# Author: V0IDNETWORK <ilianothingg@gmail.com>
-# License: MIT
-# =============================================================================
+# VOIDKERNEL: explicit bare-metal targets; invoke from Linux or WSL.
+.DEFAULT_GOAL := all
+ARCH ?= x86_64
+TOOLCHAIN ?= llvm
+BUILD_DIR ?= build/$(ARCH)
+ARM64_BUILD_DIR ?= build/aarch64
+RISCV64_BUILD_DIR ?= build/riscv64
+PYTHON ?= python3
+NASM ?= nasm
+CSTD ?= -std=gnu17
+OPT ?= -O2 -g
+COMMON_FLAGS := $(CSTD) $(OPT) -ffreestanding -fno-builtin -fno-stack-protector \
+    -fno-pie -fno-pic -fno-common -fno-asynchronous-unwind-tables \
+    -Wall -Wextra -Werror -Wstrict-prototypes -Wmissing-prototypes -Iinclude
 
-# =============================================================================
-# Project Identity
-# =============================================================================
-
-PROJECT     := voidkernel
-VERSION     := 0.1.0
-ARCH        := x86_64
-
-# =============================================================================
-# Cross-Compiler Toolchain
-#
-# You need an x86_64-elf cross-compiler.
-# See scripts/cross_compiler.sh for setup instructions.
-# =============================================================================
-
-CROSS       := x86_64-elf
-CC          := $(CROSS)-gcc
-LD          := $(CROSS)-ld
-AS          := nasm
-OBJCOPY     := $(CROSS)-objcopy
-OBJDUMP     := $(CROSS)-objdump
-READELF     := $(CROSS)-readelf
-
-# Fallback: if cross-compiler not found, try native GCC with -m64
-ifeq ($(shell which $(CC) 2>/dev/null),)
-    $(warning Cross-compiler $(CC) not found. Trying native gcc...)
-    CC      := gcc
-    LD      := ld
-    OBJCOPY := objcopy
-    OBJDUMP := objdump
-    READELF := readelf
+ifeq ($(TOOLCHAIN),llvm)
+CC := clang
+LD := ld.lld
+TARGET_FLAGS := --target=$(ARCH)-none-elf
+else ifeq ($(TOOLCHAIN),gcc)
+CC := gcc
+LD := ld
+ifneq ($(findstring linux,$(shell $(CC) -dumpmachine 2>/dev/null)),linux)
+$(error GCC validation path requires an ELF Linux compiler; use TOOLCHAIN=llvm)
+endif
+else ifeq ($(TOOLCHAIN),cross)
+CC := $(ARCH)-elf-gcc
+LD := $(ARCH)-elf-ld
+else
+$(error Unknown TOOLCHAIN=$(TOOLCHAIN))
 endif
 
-# =============================================================================
-# Directories
-# =============================================================================
+KERNEL := $(BUILD_DIR)/voidkernel.elf
+ISO := $(BUILD_DIR)/voidkernel.iso
+ifeq ($(ARCH),x86_64)
+ARCH_FLAGS := -m64 -march=x86-64 -mcmodel=small -mno-red-zone -mno-mmx -mno-sse -mno-sse2
+LINK_SCRIPT := linker.ld
+C_SRCS := kernel/main.c kernel/init.c kernel/log.c kernel/panic.c kernel/boot_info.c \
+    arch/x86_64/cpu/gdt.c arch/x86_64/cpu/idt.c arch/x86_64/cpu/isr.c \
+    mm/pmm.c mm/vmm.c drivers/serial/serial.c drivers/vga/vga.c \
+    drivers/timer/timer.c drivers/keyboard/keyboard.c lib/string.c lib/stdio.c
+ASM_SRCS := arch/x86_64/boot/boot.asm arch/x86_64/cpu/gdt.asm arch/x86_64/cpu/isr.asm
+ASM_OBJS := $(addprefix $(BUILD_DIR)/,$(addsuffix .o,$(ASM_SRCS)))
+LDEMULATION := elf_x86_64
+else ifeq ($(ARCH),aarch64)
+ifneq ($(TOOLCHAIN),llvm)
+$(error ARM64 currently requires TOOLCHAIN=llvm)
+endif
+ARCH_FLAGS := -march=armv8-a -mgeneral-regs-only -mstrict-align
+LINK_SCRIPT := arch/aarch64/linker.ld
+C_SRCS := arch/aarch64/main.c lib/string.c
+ASM_OBJS := $(BUILD_DIR)/arch/aarch64/boot/entry.S.o
+LDEMULATION := aarch64elf
+all: $(BUILD_DIR)/voidkernel.bin
+$(BUILD_DIR)/voidkernel.bin: $(KERNEL)
+	llvm-objcopy -O binary $< $@
+else ifeq ($(ARCH),riscv64)
+ifneq ($(TOOLCHAIN),llvm)
+$(error RISC-V currently requires TOOLCHAIN=llvm)
+endif
+ARCH_FLAGS := -march=rv64imac_zicsr_zifencei -mabi=lp64 -mcmodel=medany -mno-relax
+LINK_SCRIPT := arch/riscv64/linker.ld
+C_SRCS := arch/riscv64/main.c lib/string.c
+ASM_OBJS := $(BUILD_DIR)/arch/riscv64/boot/entry.S.o
+LDEMULATION := elf64lriscv
+all: $(BUILD_DIR)/voidkernel.bin
+$(BUILD_DIR)/voidkernel.bin: $(KERNEL)
+	llvm-objcopy -O binary $< $@
+else
+$(error ARCH=$(ARCH) has no implementation. Supported: x86_64 aarch64 riscv64)
+endif
 
-BUILD_DIR   := build
-ISO_DIR     := $(BUILD_DIR)/iso
-GRUB_DIR    := $(ISO_DIR)/boot/grub
+CFLAGS := $(TARGET_FLAGS) $(COMMON_FLAGS) $(ARCH_FLAGS)
+C_OBJS := $(addprefix $(BUILD_DIR)/,$(addsuffix .o,$(C_SRCS)))
+OBJS := $(ASM_OBJS) $(C_OBJS)
+PROTOTYPES := kernel/elf.c proc/process.c sched/scheduler.c sys/syscall.c fs/vfs.c \
+    net/net.c lib/mem.c drivers/framebuffer/framebuffer.c \
+    arch/x86_64/cpu/smp.c arch/x86_64/mm/paging.c
 
-# =============================================================================
-# Output Files
-# =============================================================================
-
-KERNEL_ELF  := $(BUILD_DIR)/$(PROJECT).elf
-KERNEL_ISO  := $(BUILD_DIR)/$(PROJECT).iso
-MAP_FILE    := $(BUILD_DIR)/$(PROJECT).map
-
-# =============================================================================
-# Compiler Flags
-# =============================================================================
-
-# Architecture flags — 64-bit freestanding, no standard library
-ARCH_FLAGS  := -m64                     \
-               -march=x86-64            \
-               -mcmodel=kernel          \
-               -mno-red-zone            \
-               -mno-mmx                 \
-               -mno-sse                 \
-               -mno-sse2
-
-# Warning flags — strict, treat most warnings as errors in production
-WARN_FLAGS  := -Wall                    \
-               -Wextra                  \
-               -Wshadow                 \
-               -Wpointer-arith         \
-               -Wcast-align            \
-               -Wwrite-strings         \
-               -Wmissing-prototypes     \
-               -Wstrict-prototypes
-
-# Freestanding kernel — no libc, no startup files
-FREESTANDING := -ffreestanding          \
-                -fno-stack-protector    \
-                -fno-builtin            \
-                -nostdlib               \
-                -nostdinc               \
-                -fno-common             \
-                -fno-pie                \
-                -fno-pic
-
-# C standard and optimization
-CSTD        := -std=gnu2x
-OPT         := -O2 -g
-
-# Include paths
-INCLUDES    := -I$(CURDIR)/include
-
-# Combined CFLAGS
-CFLAGS      := $(ARCH_FLAGS) $(WARN_FLAGS) $(FREESTANDING) $(CSTD) $(OPT) $(INCLUDES)
-
-# NASM flags — 64-bit ELF output
-ASFLAGS     := -f elf64 -g -F dwarf
-
-# =============================================================================
-# Linker Flags
-# =============================================================================
-
-LDFLAGS     := -T linker.ld             \
-               -nostdlib                \
-               --no-undefined           \
-               -z max-page-size=0x1000  \
-               -Map=$(MAP_FILE)
-
-# =============================================================================
-# Source Files
-# =============================================================================
-
-# Assembly sources
-ASM_SRCS    :=  arch/x86_64/boot/boot.asm      \
-                arch/x86_64/cpu/gdt.asm         \
-                arch/x86_64/cpu/isr.asm
-
-# C sources — all .c files in the project
-C_SRCS      :=  arch/x86_64/cpu/gdt.c          \
-                arch/x86_64/cpu/idt.c           \
-                arch/x86_64/cpu/isr.c           \
-                arch/x86_64/cpu/smp.c           \
-                arch/x86_64/mm/paging.c         \
-                mm/pmm.c                         \
-                mm/vmm.c                         \
-                drivers/serial/serial.c          \
-                drivers/vga/vga.c               \
-                drivers/timer/timer.c           \
-                drivers/keyboard/keyboard.c     \
-                drivers/framebuffer/framebuffer.c \
-                lib/string.c                    \
-                lib/stdio.c                     \
-                lib/mem.c                       \
-                kernel/log.c                    \
-                kernel/panic.c                  \
-                kernel/init.c                   \
-                kernel/main.c                   \
-                kernel/elf.c                    \
-                fs/vfs.c                        \
-                proc/process.c                  \
-                sched/scheduler.c               \
-                sys/syscall.c                   \
-                net/net.c
-
-# =============================================================================
-# Object Files
-# =============================================================================
-
-ASM_OBJS    := $(patsubst %.asm, $(BUILD_DIR)/%.o, $(ASM_SRCS))
-C_OBJS      := $(patsubst %.c,   $(BUILD_DIR)/%.o, $(C_SRCS))
-ALL_OBJS    := $(ASM_OBJS) $(C_OBJS)
-
-# =============================================================================
-# QEMU Configuration
-# =============================================================================
-
-QEMU        := qemu-system-x86_64
-QEMU_FLAGS  := -m 128M                  \
-               -cdrom $(KERNEL_ISO)     \
-               -serial stdio            \
-               -no-reboot               \
-               -no-shutdown
-
-QEMU_DEBUG  := $(QEMU_FLAGS)            \
-               -s                       \
-               -S
-
-GDB         := gdb
-
-# =============================================================================
-# Build Targets
-# =============================================================================
-
-.PHONY: all iso run debug clean distclean check help
-
-## Default target — build kernel ELF
-all: $(KERNEL_ELF)
-
-## Link the kernel ELF from all object files
-$(KERNEL_ELF): $(ALL_OBJS) linker.ld | $(BUILD_DIR)
-	@echo "  LD      $@"
-	@$(LD) $(LDFLAGS) -o $@ $(ALL_OBJS)
-	@echo "  SIZE    $@"
-	@$(CROSS)-size $@ 2>/dev/null || size $@
-
-## Compile C sources
-$(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)
-	@mkdir -p $(dir $@)
-	@echo "  CC      $<"
-	@$(CC) $(CFLAGS) -c -o $@ $<
-
-## Assemble ASM sources
-$(BUILD_DIR)/%.o: %.asm | $(BUILD_DIR)
-	@mkdir -p $(dir $@)
-	@echo "  AS      $<"
-	@$(AS) $(ASFLAGS) -o $@ $<
-
-## Create build directory
-$(BUILD_DIR):
+.PHONY: all iso run run-uefi debug check test test-host test-boot test-uefi test-arm64 test-riscv64 \
+    prototypes clean help static-analysis fuzz FORCE test-harness
+FORCE:
+$(BUILD_DIR)/.build-config: FORCE
 	@mkdir -p $(BUILD_DIR)
+	@$(PYTHON) tools/build_config.py $@ "$(CC)" "$(LD)" "$(CFLAGS)" "$(NASM)"
+$(OBJS): $(BUILD_DIR)/.build-config
+ifeq ($(ARCH),x86_64)
+$(addprefix $(BUILD_DIR)/,$(addsuffix .o,$(PROTOTYPES))): $(BUILD_DIR)/.build-config
+endif
+all: $(KERNEL)
+$(KERNEL): $(OBJS) $(LINK_SCRIPT)
+	$(LD) -m $(LDEMULATION) -T $(LINK_SCRIPT) --no-undefined -z max-page-size=0x1000 \
+	    -Map=$(BUILD_DIR)/voidkernel.map -o $@ $(OBJS)
 
-## Build bootable ISO using GRUB2
-iso: $(KERNEL_ELF)
-	@echo "  MKDIR   $(GRUB_DIR)"
-	@mkdir -p $(GRUB_DIR)
-	@echo "  COPY    kernel to ISO tree"
-	@cp $(KERNEL_ELF) $(ISO_DIR)/boot/$(PROJECT).elf
-	@echo "  GEN     grub.cfg"
-	@echo 'set timeout=2'                              > $(GRUB_DIR)/grub.cfg
-	@echo 'set default=0'                             >> $(GRUB_DIR)/grub.cfg
-	@echo ''                                          >> $(GRUB_DIR)/grub.cfg
-	@echo 'menuentry "VoidKernel $(VERSION)" {'       >> $(GRUB_DIR)/grub.cfg
-	@echo '    insmod all_video'                      >> $(GRUB_DIR)/grub.cfg
-	@echo '    multiboot2 /boot/$(PROJECT).elf'       >> $(GRUB_DIR)/grub.cfg
-	@echo '    boot'                                  >> $(GRUB_DIR)/grub.cfg
-	@echo '}'                                         >> $(GRUB_DIR)/grub.cfg
-	@echo "  ISO     $(KERNEL_ISO)"
-	@grub-mkrescue -o $(KERNEL_ISO) $(ISO_DIR) 2>/dev/null \
-	    || grub2-mkrescue -o $(KERNEL_ISO) $(ISO_DIR) 2>/dev/null \
-	    || (echo "ERROR: grub-mkrescue not found. Install grub-pc-bin." && exit 1)
-	@echo "  ISO     done: $(KERNEL_ISO)"
-
-## Run in QEMU
-run: iso
-	@echo "  QEMU    $(KERNEL_ISO)"
-	@echo "  CTRL+A X to exit QEMU"
-	@$(QEMU) $(QEMU_FLAGS)
-
-## Run with GDB debugging
-debug: iso
-	@echo "  QEMU    GDB server on localhost:1234 (frozen)"
-	@echo "  Connect with: gdb $(KERNEL_ELF) -ex 'target remote :1234'"
-	@$(QEMU) $(QEMU_DEBUG) &
-	@$(GDB) $(KERNEL_ELF)                  \
-	    -ex "target remote localhost:1234"  \
-	    -ex "set disassembly-flavor intel"  \
-	    -ex "layout src"
-
-## Display kernel symbols
-symbols: $(KERNEL_ELF)
-	@$(READELF) -s $< | grep -v "LOCAL\|SECTION\|FILE\|UND" | sort -k 2
-
-## Disassemble kernel
-disasm: $(KERNEL_ELF)
-	@$(OBJDUMP) -M intel -d $< | less
-
-## Check that all required build tools are available
-check:
-	@bash scripts/check_deps.sh
-
-## Remove object files and kernel binary
-clean:
-	@echo "  CLEAN"
-	@rm -rf $(BUILD_DIR)
-
-## Remove everything including ISO
-distclean: clean
-	@echo "  DISTCLEAN"
-
-## Print help
-help:
-	@echo "VoidKernel $(VERSION) — Build System"
-	@echo ""
-	@echo "Targets:"
-	@echo "  all       Build the kernel ELF"
-	@echo "  iso       Build a bootable ISO (requires grub-mkrescue)"
-	@echo "  run       Run in QEMU"
-	@echo "  debug     Run in QEMU with GDB attached"
-	@echo "  symbols   List kernel symbols"
-	@echo "  disasm    Disassemble kernel"
-	@echo "  check     Verify build dependencies"
-	@echo "  clean     Remove build artifacts"
-	@echo "  distclean Remove all generated files"
-	@echo ""
-	@echo "Cross-compiler: $(CC)"
-	@echo "NASM:           $(AS)"
-	@echo "Linker:         $(LD)"
-
-# =============================================================================
-# Dependency Tracking
-# Generate .d files so header changes trigger recompilation
-# =============================================================================
-
--include $(C_OBJS:.o=.d)
-
-$(BUILD_DIR)/%.d: %.c | $(BUILD_DIR)
+$(BUILD_DIR)/%.c.o: %.c
 	@mkdir -p $(dir $@)
-	@$(CC) $(CFLAGS) -MM -MT $(BUILD_DIR)/$*.o -MF $@ $< 2>/dev/null || true
+	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+$(BUILD_DIR)/%.asm.o: %.asm
+	@mkdir -p $(dir $@)
+	$(NASM) -f elf64 -g -F dwarf -o $@ $<
+$(BUILD_DIR)/%.S.o: %.S
+	@mkdir -p $(dir $@)
+	$(CC) $(TARGET_FLAGS) $(ARCH_FLAGS) -g -c $< -o $@
+
+ifeq ($(ARCH),x86_64)
+iso: $(ISO)
+$(ISO): $(KERNEL) scripts/grub.cfg
+	grub-file --is-x86-multiboot2 $(KERNEL)
+	@mkdir -p $(BUILD_DIR)/iso/boot/grub
+	cp $(KERNEL) $(BUILD_DIR)/iso/boot/voidkernel.elf
+	cp scripts/grub.cfg $(BUILD_DIR)/iso/boot/grub/grub.cfg
+	grub-mkrescue -o $@ $(BUILD_DIR)/iso
+run: iso
+	qemu-system-x86_64 -accel tcg -m 128M -cdrom $(ISO) -serial stdio -no-reboot
+run-uefi: iso
+	@mkdir -p $(BUILD_DIR)/firmware
+	cp /usr/share/OVMF/OVMF_VARS_4M.fd $(BUILD_DIR)/firmware/OVMF_VARS.fd
+	qemu-system-x86_64 -accel tcg -m 128M \
+	    -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+	    -drive if=pflash,format=raw,file=$(BUILD_DIR)/firmware/OVMF_VARS.fd \
+	    -cdrom $(ISO) -serial stdio -no-reboot
+debug: iso
+	qemu-system-x86_64 -accel tcg -m 128M -cdrom $(ISO) -serial stdio \
+	    -S -gdb tcp:127.0.0.1:1234 -no-reboot
+prototypes: $(addprefix $(BUILD_DIR)/,$(addsuffix .o,$(PROTOTYPES)))
+else
+iso run-uefi prototypes debug:
+	@echo 'This target is x86_64-only'; exit 1
+ifeq ($(ARCH),aarch64)
+run: all
+	qemu-system-aarch64 -M virt -cpu cortex-a53 -accel tcg -m 128M -smp 1 \
+	    -kernel $(BUILD_DIR)/voidkernel.bin -nographic -monitor none -nic none
+else
+run: all
+	qemu-system-riscv64 -M virt -cpu rv64 -accel tcg -m 128M -smp 1 \
+	    -bios default -kernel $(KERNEL) -nographic -monitor none -nic none
+endif
+endif
+
+check:
+	bash scripts/check_deps.sh
+test-host:
+	$(PYTHON) tests/run_host_tests.py
+test-boot: iso
+	$(PYTHON) tests/boot_test.py --iso $(ISO)
+test-uefi: iso
+	$(PYTHON) tests/boot_test.py --iso $(ISO) --firmware uefi
+test-arm64:
+	$(MAKE) ARCH=aarch64 TOOLCHAIN=llvm BUILD_DIR=$(ARM64_BUILD_DIR) all
+	$(PYTHON) tests/boot_test.py --arch aarch64 --kernel $(ARM64_BUILD_DIR)/voidkernel.bin
+test-riscv64:
+	$(MAKE) ARCH=riscv64 TOOLCHAIN=llvm BUILD_DIR=$(RISCV64_BUILD_DIR) all
+	$(PYTHON) tests/boot_test.py --arch riscv64 --kernel $(RISCV64_BUILD_DIR)/voidkernel.elf
+test-harness:
+	$(PYTHON) tests/negative_boot_test.py
+test: test-host test-boot test-uefi test-arm64 test-riscv64 test-harness
+static-analysis:
+	cppcheck --error-exitcode=1 --enable=warning,performance,portability \
+	    --inline-suppr --suppress=missingIncludeSystem -Iinclude kernel/boot_info.c mm/pmm.c
+fuzz:
+	@mkdir -p build/fuzz
+	clang -std=gnu17 -g -O1 -fsanitize=fuzzer,address,undefined -fno-builtin \
+	    -DVOIDKERNEL_HOST_TEST -Iinclude tests/fuzz_boot_info.c kernel/boot_info.c \
+	    lib/string.c -o build/fuzz/boot_info
+	$(PYTHON) tools/seed_fuzz.py
+	build/fuzz/boot_info -seed=1 -runs=10000 -max_len=4096 -timeout=2 -rss_limit_mb=512 build/fuzz/corpus
+clean:
+	$(PYTHON) tools/clean_build.py $(BUILD_DIR)
+help:
+	@echo 'make [ARCH=x86_64|aarch64|riscv64] [TOOLCHAIN=llvm|gcc|cross] all|iso|run|test|check'
+-include $(C_OBJS:.o=.d)
+-include $(addprefix $(BUILD_DIR)/,$(addsuffix .d,$(PROTOTYPES)))

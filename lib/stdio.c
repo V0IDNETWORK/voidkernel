@@ -22,24 +22,22 @@ static void sink_write(const char *buf, size_t len)
     serial_write(COM1_BASE, buf, len);
 }
 
-static void sink_putc(char c)
-{
-    vga_putc(c);
-    serial_putc(COM1_BASE, c);
-}
-
 /* ==========================================================================
  * Internal: kvsnprintf core
  * ========================================================================== */
 
 int kvsnprintf(char *buf, size_t size, const char *fmt, __builtin_va_list args)
 {
+    if (!fmt || (!buf && size != 0)) { return STATUS_INVALID; }
     size_t pos = 0;
     char   tmp[64];
 
 #define EMIT(c)  do { if (buf && pos + 1 < size) buf[pos] = (c); pos++; } while(0)
 #define EMITS(s) do { \
         const char *_s = (s); \
+        size_t _len = strlen(_s); \
+        if (padding == '0' && *_s == '-') { EMIT('-'); ++_s; } \
+        for (size_t _k = _len; _k < width; ++_k) { EMIT(padding); } \
         while (*_s) { EMIT(*_s); _s++; } \
     } while(0)
 
@@ -50,6 +48,13 @@ int kvsnprintf(char *buf, size_t size, const char *fmt, __builtin_va_list args)
         }
 
         i++;
+        char padding = ' ';
+        size_t width = 0;
+        if (fmt[i] == '0') { padding = '0'; ++i; }
+        while (fmt[i] >= '0' && fmt[i] <= '9') {
+            width = MIN(width * 10 + (size_t)(fmt[i] - '0'), (size_t)64);
+            ++i;
+        }
         bool is_long = false;
 
         /* Parse 'l' modifier */
@@ -161,7 +166,7 @@ int kvprintf(const char *fmt, __builtin_va_list args)
     char buf[1024];
     int n = kvsnprintf(buf, sizeof(buf), fmt, args);
     /* Write actual characters (clamped to buffer) */
-    size_t out_len = (n > 0 && (size_t)n < sizeof(buf)) ? (size_t)n : sizeof(buf) - 1;
+    size_t out_len = n > 0 ? MIN((size_t)n, sizeof(buf) - 1) : 0;
     sink_write(buf, out_len);
     return n;
 }

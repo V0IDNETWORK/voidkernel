@@ -29,9 +29,9 @@ void *memmove(void *dst, const void *src, size_t len)
 {
     uint8_t       *d = (uint8_t *)dst;
     const uint8_t *s = (const uint8_t *)src;
-    if (d < s) {
+    if ((uintptr_t)d < (uintptr_t)s) {
         for (size_t i = 0; i < len; i++) d[i] = s[i];
-    } else if (d > s) {
+    } else if ((uintptr_t)d > (uintptr_t)s) {
         for (size_t i = len; i > 0; i--) d[i - 1] = s[i - 1];
     }
     return dst;

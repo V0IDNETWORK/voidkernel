@@ -10,6 +10,7 @@
 #define SCHED_SCHEDULER_H
 
 #include <kernel/types.h>
+#include <arch/x86_64/idt.h>
 #include <proc/process.h>
 
 /* ==========================================================================

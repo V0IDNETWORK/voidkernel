@@ -1,0 +1,11 @@
+make ARCH=aarch64 all
+make[1]: Entering directory '/mnt/c/Users/ilian/Desktop/voidkernel'
+clang --target=aarch64-none-elf -march=armv8-a -mgeneral-regs-only -mstrict-align -g -c arch/aarch64/boot/entry.S -o build/aarch64/arch/aarch64/boot/entry.S.o
+clang --target=aarch64-none-elf -std=gnu17 -O2 -g -ffreestanding -fno-builtin -fno-stack-protector -fno-pie -fno-pic -fno-common -fno-asynchronous-unwind-tables -Wall -Wextra -Werror -Wstrict-prototypes -Wmissing-prototypes -Iinclude -march=armv8-a -mgeneral-regs-only -mstrict-align -MMD -MP -c arch/aarch64/main.c -o build/aarch64/arch/aarch64/main.c.o
+clang --target=aarch64-none-elf -std=gnu17 -O2 -g -ffreestanding -fno-builtin -fno-stack-protector -fno-pie -fno-pic -fno-common -fno-asynchronous-unwind-tables -Wall -Wextra -Werror -Wstrict-prototypes -Wmissing-prototypes -Iinclude -march=armv8-a -mgeneral-regs-only -mstrict-align -MMD -MP -c lib/string.c -o build/aarch64/lib/string.c.o
+ld.lld -m aarch64elf -T arch/aarch64/linker.ld --no-undefined -z max-page-size=0x1000 \
+    -Map=build/aarch64/voidkernel.map -o build/aarch64/voidkernel.elf build/aarch64/arch/aarch64/boot/entry.S.o build/aarch64/arch/aarch64/main.c.o build/aarch64/lib/string.c.o
+llvm-objcopy -O binary build/aarch64/voidkernel.elf build/aarch64/voidkernel.bin
+make[1]: Leaving directory '/mnt/c/Users/ilian/Desktop/voidkernel'
+python3 tests/boot_test.py --arch aarch64 --kernel build/aarch64/voidkernel.bin
+PASS: aarch64-raw-128M (0.564 s to serial markers)

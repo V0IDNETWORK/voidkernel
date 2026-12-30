@@ -9,6 +9,22 @@ VoidKernel uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Verified foundation repair — 2026-12-29
+- Repaired freestanding types, C/assembly object collisions, GDTR linkage,
+  dependency generation and explicit LLVM cross targets; pinned GNU C17.
+- Added bounded Multiboot2 normalization and frame eligibility/ownership
+  allocation below the mapped 1 GiB window; PMM metadata reduced to 64 KiB.
+- Allocated exception IST stacks, aligned ISR C calls, preserved timer
+  ownership, gated unsafe execution prototypes, and added huge-page guards.
+- Added separate ARM64 QEMU virt raw-image serial bring-up.
+- Added real host sanitizer/parser fuzzing, BIOS/OVMF/ARM boot and PS/2 echo
+  tests, static checks, fail-closed CI and architecture/mobile/performance specs.
+- Installed two reviewed pinned Agent Skills and verified Codex discovery;
+  installed actual host cross/debug/emulation/analysis toolchains.
+
+Historical feature claims below are preserved as supplied history, not
+verification. Current scope is defined by VOIDKERNEL_CURRENT_STATE.md.
+
 ### Planned
 - Slab allocator (`kmalloc` / `kfree`)
 - Demand paging via page fault handler

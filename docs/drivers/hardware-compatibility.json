@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-29",
+  "devices": [
+    {
+      "model": "QEMU PC default machine, TCG, 128 MiB/2 GiB",
+      "soc": "virtual PC chipset",
+      "architecture": "x86_64",
+      "status": "integration tested in emulator",
+      "bootloader_requirements": "GRUB Multiboot2 ELF",
+      "firmware_dependencies": "SeaBIOS or OVMF split pflash",
+      "display": "VGA conditional; no visual verification",
+      "touchscreen": "unsupported / not tested",
+      "gpu": "unsupported / not tested",
+      "wifi": "unsupported / not tested",
+      "bluetooth": "unsupported / not tested",
+      "audio": "unsupported / not tested",
+      "cameras": "unsupported / not tested",
+      "sensors": "unsupported / not tested",
+      "power_management": "unsupported / not tested",
+      "known_limitations": [
+        "One CPU",
+        "PMM below 1 GiB",
+        "No disk/NIC/GPU/user space"
+      ],
+      "evidence": [
+        "build/test-results/x86_64-bios-2G.json",
+        "build/test-results/x86_64-uefi-2G.json"
+      ],
+      "physical_hardware_verified": false
+    },
+    {
+      "model": "QEMU virt cortex-a53, 128 MiB",
+      "soc": "virtual ARM platform",
+      "architecture": "aarch64",
+      "status": "serial boot integration tested",
+      "bootloader_requirements": "QEMU raw Image; x0 DTB",
+      "firmware_dependencies": "QEMU generated DTB",
+      "display": "unsupported / not tested",
+      "touchscreen": "unsupported / not tested",
+      "gpu": "unsupported / not tested",
+      "wifi": "unsupported / not tested",
+      "bluetooth": "unsupported / not tested",
+      "audio": "unsupported / not tested",
+      "cameras": "unsupported / not tested",
+      "sensors": "unsupported / not tested",
+      "power_management": "unsupported / not tested",
+      "known_limitations": [
+        "No MMU/GIC/timer",
+        "Fixed QEMU UART address"
+      ],
+      "evidence": [
+        "build/test-results/aarch64-raw-128M.json"
+      ],
+      "physical_hardware_verified": false
+    },
+    {
+      "model": "PINE64 PinePhone Pro candidate; revision not selected",
+      "soc": "Rockchip RK3399S",
+      "architecture": "aarch64",
+      "status": "research only",
+      "bootloader_requirements": "Verify vendor boot chain and recovery before selection",
+      "firmware_dependencies": "Boot firmware, DTB and peripheral license review pending",
+      "display": "unsupported / not tested",
+      "touchscreen": "unsupported / not tested",
+      "gpu": "unsupported / not tested",
+      "wifi": "unsupported / not tested",
+      "bluetooth": "unsupported / not tested",
+      "audio": "unsupported / not tested",
+      "cameras": "unsupported / not tested",
+      "sensors": "unsupported / not tested",
+      "power_management": "unsupported / not tested",
+      "known_limitations": [
+        "No device acquired/booted",
+        "No driver supported",
+        "4 GiB model is not a 2 GiB test device"
+      ],
+      "evidence": [],
+      "physical_hardware_verified": false
+    }
+  ]
+}

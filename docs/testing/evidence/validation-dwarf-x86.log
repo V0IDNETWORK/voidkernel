@@ -1,0 +1,28 @@
+Verifying build/x86_64/voidkernel.elf:	file format elf64-x86-64
+Verifying .debug_abbrev...
+Verifying .debug_info Unit Header Chain...
+Verifying .debug_types Unit Header Chain...
+Verifying non-dwo Units...
+Verifying unit: 1 / 19, "arch/x86_64/boot/boot.asm"
+Verifying unit: 2 / 19, "arch/x86_64/cpu/gdt.asm"
+Verifying unit: 3 / 19, "arch/x86_64/cpu/isr.asm"
+Verifying unit: 4 / 19, "kernel/main.c"
+Verifying unit: 5 / 19, "kernel/init.c"
+Verifying unit: 6 / 19, "kernel/log.c"
+Verifying unit: 7 / 19, "kernel/panic.c"
+Verifying unit: 8 / 19, "kernel/boot_info.c"
+Verifying unit: 9 / 19, "arch/x86_64/cpu/gdt.c"
+Verifying unit: 10 / 19, "arch/x86_64/cpu/idt.c"
+Verifying unit: 11 / 19, "arch/x86_64/cpu/isr.c"
+Verifying unit: 12 / 19, "mm/pmm.c"
+Verifying unit: 13 / 19, "mm/vmm.c"
+Verifying unit: 14 / 19, "drivers/serial/serial.c"
+Verifying unit: 15 / 19, "drivers/vga/vga.c"
+Verifying unit: 16 / 19, "drivers/timer/timer.c"
+Verifying unit: 17 / 19, "drivers/keyboard/keyboard.c"
+Verifying unit: 18 / 19, "lib/string.c"
+Verifying unit: 19 / 19, "lib/stdio.c"
+Verifying dwo Units...
+Verifying .debug_line...
+Verifying .debug_str_offsets...
+No errors.

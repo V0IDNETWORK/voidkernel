@@ -1,0 +1,27 @@
+[
+  {
+    "path": "build/x86_64/voidkernel.elf",
+    "bytes": 133816,
+    "sha256": "c6bf97f90b24cd87b1e63195282cbfca1ae9854ed26b74d34d02b046c40caa70"
+  },
+  {
+    "path": "build/x86_64/voidkernel.iso",
+    "bytes": 13051904,
+    "sha256": "79ad824cee9b37d13be25ad15cf02f296cb3e60b7093c587b6f3cef6b68198d2"
+  },
+  {
+    "path": "build/aarch64/voidkernel.elf",
+    "bytes": 24392,
+    "sha256": "9337aba7205e74f0e2ac6bcc5d7d681059d120a03f50640dc4eda1df78eff74d"
+  },
+  {
+    "path": "build/aarch64/voidkernel.bin",
+    "bytes": 4253,
+    "sha256": "b2b65f18163191e7a2c98047187a921f234d4d91ef7938a610be253adc3c31ab"
+  },
+  {
+    "path": "build/gcc/voidkernel.elf",
+    "bytes": 161104,
+    "sha256": "7e8b7b050906a17b119599a74312b5edc8c9323b469ee48db20e884da25e40f8"
+  }
+]

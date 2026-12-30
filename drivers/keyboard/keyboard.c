@@ -9,6 +9,8 @@
 #include <drivers/keyboard.h>
 #include <arch/x86_64/idt.h>
 #include <kernel/types.h>
+#include <arch/x86_64/io.h>
+#include <hal/cpu.h>
 
 /* ==========================================================================
  * Scancode Set 1 → ASCII Lookup Tables
@@ -105,6 +107,12 @@ static void keyboard_irq_handler(interrupt_frame_t *frame)
     event.modifiers = modifiers;
     event.ascii     = 0;
 
+    /* Print Screen uses extended fake Shift codes; preserve real modifiers. */
+    if (extended && (make == 0x2A || make == 0x36)) {
+        extended = false;
+        return;
+    }
+
     /* Update modifier state */
     switch (make) {
         case 0x2A: /* Left Shift */
@@ -164,7 +172,13 @@ static void keyboard_irq_handler(interrupt_frame_t *frame)
         bool shift_active = (modifiers & KBD_MOD_SHIFT) != 0;
         bool caps_active  = (modifiers & KBD_MOD_CAPS)  != 0;
 
-        char c = shift_active ? sc1_shifted[make] : sc1_normal[make];
+        char c;
+        if (extended) {
+            /* E0 navigation codes overlap the numeric keypad make codes. */
+            c = make == 0x1C ? '\n' : make == 0x35 ? '/' : 0;
+        } else {
+            c = shift_active ? sc1_shifted[make] : sc1_normal[make];
+        }
 
         /* Caps lock flips case of alphabetic characters */
         if (caps_active && c >= 'a' && c <= 'z') {
@@ -208,10 +222,13 @@ bool keyboard_has_event(void)
 
 bool keyboard_poll(kbd_event_t *event)
 {
-    if (buf_head == buf_tail) return false;
+    if (!event) { return false; }
+    uint64_t flags = cpu_irq_save();
+    if (buf_head == buf_tail) { cpu_irq_restore(flags); return false; }
 
     *event   = kbd_buffer[buf_head];
     buf_head = (buf_head + 1) % KBD_BUF_SIZE;
+    cpu_irq_restore(flags);
     return true;
 }
 
@@ -219,12 +236,15 @@ char keyboard_getc(void)
 {
     kbd_event_t event;
     for (;;) {
-        cpu_enable_interrupts();
+        cpu_disable_interrupts();
         if (keyboard_poll(&event)) {
             if (event.pressed && event.ascii != 0) {
+                cpu_enable_interrupts();
                 return event.ascii;
             }
         }
-        cpu_pause();
+        /* One event may remain after consuming a release/modifier event. */
+        if (keyboard_has_event()) { cpu_enable_interrupts(); continue; }
+        cpu_wait_interrupt();
     }
 }

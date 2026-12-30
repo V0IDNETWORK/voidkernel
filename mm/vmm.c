@@ -59,6 +59,7 @@ static phys_addr_t alloc_table(void)
  */
 static phys_addr_t get_or_create_table(uint64_t *parent_entry, uint64_t flags)
 {
+    if (*parent_entry & PTE_HUGE) { return 0; }
     if (*parent_entry & PTE_PRESENT) {
         /* Entry already exists — return its physical address */
         return (phys_addr_t)(*parent_entry & PTE_ADDR_MASK);
@@ -140,6 +141,7 @@ vmm_space_t *vmm_create_space(void)
 void vmm_destroy_space(vmm_space_t *space)
 {
     if (space == NULL || space->pml4_phys == 0) return;
+    if (space == &kernel_space || space->pml4_phys == vmm_get_cr3()) { return; }
 
     uint64_t *pml4 = (uint64_t *)space->pml4_phys;
 
@@ -153,7 +155,7 @@ void vmm_destroy_space(vmm_space_t *space)
             if (!(pdpt[i3] & PTE_PRESENT)) continue;
             if (pdpt[i3] & PTE_HUGE) {
                 /* 1GB page — no sub-tables */
-                pmm_free_frame(pdpt[i3] & PTE_ADDR_MASK);
+                /* Mapped data is owned by the process, not by the table walker. */
                 continue;
             }
 
@@ -163,7 +165,7 @@ void vmm_destroy_space(vmm_space_t *space)
                 if (!(pd[i2] & PTE_PRESENT)) continue;
                 if (pd[i2] & PTE_HUGE) {
                     /* 2MB page */
-                    pmm_free_frame(pd[i2] & PTE_ADDR_MASK);
+                    /* Mapped data is owned by the process. */
                     continue;
                 }
 
@@ -184,6 +186,7 @@ void vmm_destroy_space(vmm_space_t *space)
 
     pmm_free_frame(space->pml4_phys);                     /* Free PML4 */
     space->pml4_phys = 0;
+    pmm_free_frame((phys_addr_t)space);
 }
 
 /**
@@ -195,6 +198,9 @@ status_t vmm_map_page(vmm_space_t *space, virt_addr_t vaddr,
     if (!IS_ALIGNED(vaddr, PAGE_SIZE) || !IS_ALIGNED(paddr, PAGE_SIZE)) {
         return STATUS_INVALID;
     }
+    if (((vaddr >> 47) != 0 && (vaddr >> 47) != 0x1FFFF) ||
+        (paddr & ~PTE_ADDR_MASK) || !(flags & PTE_PRESENT) ||
+        (flags & (PTE_ADDR_MASK | PTE_HUGE))) { return STATUS_INVALID; }
 
     phys_addr_t pml4_phys = (space != NULL) ? space->pml4_phys
                                              : kernel_space.pml4_phys;
@@ -213,6 +219,7 @@ status_t vmm_map_page(vmm_space_t *space, virt_addr_t vaddr,
 
     /* --- Walk / create PDPT → PD --- */
     uint64_t i3 = VA_PDPT_IDX(vaddr);
+    if (pdpt[i3] & PTE_HUGE) { return STATUS_BUSY; }
     phys_addr_t pd_phys = get_or_create_table(
         &pdpt[i3],
         PTE_PRESENT | PTE_WRITABLE | (flags & PTE_USER)
@@ -223,6 +230,7 @@ status_t vmm_map_page(vmm_space_t *space, virt_addr_t vaddr,
 
     /* --- Walk / create PD → PT --- */
     uint64_t i2 = VA_PD_IDX(vaddr);
+    if (pd[i2] & PTE_HUGE) { return STATUS_BUSY; }
     phys_addr_t pt_phys = get_or_create_table(
         &pd[i2],
         PTE_PRESENT | PTE_WRITABLE | (flags & PTE_USER)
@@ -233,6 +241,7 @@ status_t vmm_map_page(vmm_space_t *space, virt_addr_t vaddr,
 
     /* --- Install the actual PTE --- */
     uint64_t i1 = VA_PT_IDX(vaddr);
+    if (pt[i1] & PTE_PRESENT) { return STATUS_EXISTS; }
     pt[i1] = (paddr & PTE_ADDR_MASK) | flags;
 
     /* Flush TLB for this virtual address */
@@ -246,6 +255,8 @@ status_t vmm_map_page(vmm_space_t *space, virt_addr_t vaddr,
  */
 status_t vmm_unmap_page(vmm_space_t *space, virt_addr_t vaddr)
 {
+    if (!IS_ALIGNED(vaddr, PAGE_SIZE) ||
+        ((vaddr >> 47) != 0 && (vaddr >> 47) != 0x1FFFF)) { return STATUS_INVALID; }
     phys_addr_t pml4_phys = (space != NULL) ? space->pml4_phys
                                              : kernel_space.pml4_phys;
 
@@ -256,10 +267,12 @@ status_t vmm_unmap_page(vmm_space_t *space, virt_addr_t vaddr)
     uint64_t *pdpt = (uint64_t *)(pml4[i4] & PTE_ADDR_MASK);
     uint64_t i3 = VA_PDPT_IDX(vaddr);
     if (!(pdpt[i3] & PTE_PRESENT)) return STATUS_NOT_FOUND;
+    if (pdpt[i3] & PTE_HUGE) { return STATUS_NOT_IMPL; }
 
     uint64_t *pd = (uint64_t *)(pdpt[i3] & PTE_ADDR_MASK);
     uint64_t i2 = VA_PD_IDX(vaddr);
     if (!(pd[i2] & PTE_PRESENT)) return STATUS_NOT_FOUND;
+    if (pd[i2] & PTE_HUGE) { return STATUS_NOT_IMPL; }
 
     uint64_t *pt = (uint64_t *)(pd[i2] & PTE_ADDR_MASK);
     uint64_t i1 = VA_PT_IDX(vaddr);
@@ -277,6 +290,10 @@ status_t vmm_unmap_page(vmm_space_t *space, virt_addr_t vaddr)
 status_t vmm_map_range(vmm_space_t *space, virt_addr_t vaddr,
                         phys_addr_t paddr, uint64_t size, uint64_t flags)
 {
+    if (!size || size > UINT64_MAX - (PAGE_SIZE - 1) ||
+        vaddr > UINT64_MAX - (size - 1) || paddr > UINT64_MAX - (size - 1)) {
+        return STATUS_INVALID;
+    }
     uint64_t pages = ALIGN_UP(size, PAGE_SIZE) / PAGE_SIZE;
 
     for (uint64_t i = 0; i < pages; i++) {
@@ -296,6 +313,7 @@ status_t vmm_map_range(vmm_space_t *space, virt_addr_t vaddr,
 status_t vmm_query(vmm_space_t *space, virt_addr_t vaddr,
                    phys_addr_t *out_paddr, uint64_t *out_flags)
 {
+    if ((vaddr >> 47) != 0 && (vaddr >> 47) != 0x1FFFF) { return STATUS_INVALID; }
     phys_addr_t pml4_phys = (space != NULL) ? space->pml4_phys
                                              : kernel_space.pml4_phys;
 
@@ -308,7 +326,7 @@ status_t vmm_query(vmm_space_t *space, virt_addr_t vaddr,
     if (!(pdpt[i3] & PTE_PRESENT)) return STATUS_NOT_FOUND;
     if (pdpt[i3] & PTE_HUGE) {
         /* 1GB page */
-        if (out_paddr) *out_paddr = (pdpt[i3] & PTE_ADDR_MASK) + (vaddr & 0x3FFFFFFF);
+        if (out_paddr) *out_paddr = (pdpt[i3] & (PTE_ADDR_MASK & ~(PAGE_SIZE_1G - 1))) + (vaddr & (PAGE_SIZE_1G - 1));
         if (out_flags) *out_flags = pdpt[i3] & PTE_FLAGS_MASK;
         return STATUS_OK;
     }
@@ -318,7 +336,7 @@ status_t vmm_query(vmm_space_t *space, virt_addr_t vaddr,
     if (!(pd[i2] & PTE_PRESENT)) return STATUS_NOT_FOUND;
     if (pd[i2] & PTE_HUGE) {
         /* 2MB page */
-        if (out_paddr) *out_paddr = (pd[i2] & PTE_ADDR_MASK) + (vaddr & 0x1FFFFF);
+        if (out_paddr) *out_paddr = (pd[i2] & (PTE_ADDR_MASK & ~(PAGE_SIZE_2M - 1))) + (vaddr & (PAGE_SIZE_2M - 1));
         if (out_flags) *out_flags = pd[i2] & PTE_FLAGS_MASK;
         return STATUS_OK;
     }

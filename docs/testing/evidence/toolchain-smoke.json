@@ -1,0 +1,27 @@
+[
+  {
+    "architecture": "x86_64",
+    "machine": "Advanced Micro Devices X86-64",
+    "scope": "compile-only object probe, not kernel support"
+  },
+  {
+    "architecture": "aarch64",
+    "machine": "AArch64",
+    "scope": "compile-only object probe, not kernel support"
+  },
+  {
+    "architecture": "riscv64",
+    "machine": "RISC-V",
+    "scope": "compile-only object probe, not kernel support"
+  },
+  {
+    "tool": "gdb-multiarch",
+    "operation": "read local symbols",
+    "output": "Symbol \"kernel_main\" is a function at address 0x102f00."
+  },
+  {
+    "tool": "lldb",
+    "operation": "read local symbols",
+    "output": "(lldb) target create build/aarch64/voidkernel.elf\nCurrent executable set to '/mnt/c/Users/ilian/Desktop/voidkernel/build/aarch64/voidkernel.elf' (aarch64).\n(lldb) image lookup -n arm64_main\n1 match found in /mnt/c/Users/ilian/Desktop/voidkernel/build/aarch64/voidkernel.elf:\n        Address: voidkernel.elf[0x0000000040080084] (voidkernel.elf.PT_LOAD[0]..text + 132)\n        Summary: voidkernel.elf`arm64_main at main.c:18"
+  }
+]

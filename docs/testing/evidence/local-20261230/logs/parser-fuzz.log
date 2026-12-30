@@ -1,0 +1,17 @@
+clang -std=gnu17 -g -O1 -fsanitize=fuzzer,address,undefined -fno-builtin \
+    -DVOIDKERNEL_HOST_TEST -Iinclude tests/fuzz_boot_info.c kernel/boot_info.c \
+    lib/string.c -o build/fuzz/boot_info
+python3 tools/seed_fuzz.py
+build/fuzz/boot_info -seed=1 -runs=10000 -max_len=4096 -timeout=2 -rss_limit_mb=512 build/fuzz/corpus
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1
+INFO: Loaded 1 modules   (416 inline 8-bit counters): 416 [0x6082b1231960, 0x6082b1231b00), 
+INFO: Loaded 1 PC tables (416 PCs): 416 [0x6082b1231b00,0x6082b1233500), 
+INFO:       36 files found in build/fuzz/corpus
+INFO: seed corpus: files: 36 min: 1b max: 81b total: 1910b rss: 32Mb
+#37	INITED cov: 102 ft: 177 corp: 28/1388b exec/s: 0 rss: 34Mb
+#3058	REDUCE cov: 102 ft: 177 corp: 28/1382b lim: 111 exec/s: 3058 rss: 35Mb L: 75/76 MS: 1 EraseBytes-
+#4499	RELOAD cov: 102 ft: 178 corp: 29/1454b lim: 123 exec/s: 4499 rss: 36Mb
+#8192	pulse  cov: 102 ft: 178 corp: 29/1454b lim: 157 exec/s: 4096 rss: 36Mb
+#10000	DONE   cov: 102 ft: 178 corp: 29/1454b lim: 178 exec/s: 5000 rss: 37Mb
+Done 10000 runs in 2 second(s)

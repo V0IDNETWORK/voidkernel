@@ -8,6 +8,8 @@
 
 #include <drivers/serial.h>
 #include <kernel/types.h>
+#include <arch/x86_64/io.h>
+#include <hal/cpu.h>
 
 /**
  * @brief Initialize a UART port
@@ -68,8 +70,11 @@ status_t serial_init(uint16_t base)
 void serial_putc(uint16_t base, char byte)
 {
     /* Spin until the transmit holding register is empty */
-    while (!(inb(base + UART_LINE_STAT) & LSR_TX_EMPTY))
+    uint32_t attempts = 100000;
+    while (!(inb(base + UART_LINE_STAT) & LSR_TX_EMPTY)) {
+        if (--attempts == 0) { return; } /* Diagnostics must not hang on absent UART. */
         cpu_pause();
+    }
 
     outb(base + UART_DATA, (uint8_t)byte);
 }

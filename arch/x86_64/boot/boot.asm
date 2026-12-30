@@ -69,14 +69,12 @@ mb2_header_start:
     dd MULTIBOOT2_HEADER_LEN            ; Header length
     dd MULTIBOOT2_CHECKSUM              ; Checksum
 
-    ; --- Framebuffer tag (request VGA text mode) ---
+    ; --- Console flags: supports EGA text; serial-only firmware is allowed ---
     align 8
-    dw 5                                ; Tag type: framebuffer
-    dw 0                                ; Flags
-    dd 20                               ; Size of this tag
-    dd 0                                ; Width  (0 = don't care)
-    dd 0                                ; Height (0 = don't care)
-    dd 0                                ; Depth  (0 = don't care)
+    dw 4                                ; Tag type: console flags
+    dw 1                                ; Optional: UEFI may have no EGA console
+    dd 12                               ; Size of this tag
+    dd 2                                ; EGA text supported; console not required
 
     ; --- End tag (required) ---
     align 8
@@ -100,6 +98,7 @@ pd_table:       resb 4096              ; Page Directory (2MB huge pages)
 kernel_stack_bottom:
     resb KERNEL_STACK_SIZE
 kernel_stack_top:
+global kernel_stack_top
 
 ; =============================================================================
 ; Read-Only Data Section
@@ -153,6 +152,7 @@ _start:
     ; We will re-enable them after full kernel initialization
     ; -------------------------------------------------------------------------
     cli
+    cld                                 ; C/string ABI requires DF clear
 
     ; -------------------------------------------------------------------------
     ; Step 1: Validate Multiboot2 magic
@@ -181,6 +181,34 @@ _start:
     ; Step 3: Set up temporary stack
     ; -------------------------------------------------------------------------
     mov esp, kernel_stack_top
+
+    ; Validate required CPU facilities before touching long-mode MSRs.
+    pushfd
+    pop eax
+    mov ecx, eax
+    xor eax, (1 << 21)
+    push eax
+    popfd
+    pushfd
+    pop eax
+    push ecx
+    popfd
+    xor eax, ecx
+    test eax, (1 << 21)
+    jz .boot_error_no_multiboot
+    mov eax, 1
+    cpuid
+    test edx, (1 << 6)                  ; PAE
+    jz .boot_error_no_multiboot
+    mov eax, 0x80000000
+    cpuid
+    cmp eax, 0x80000001
+    jb .boot_error_no_multiboot
+    mov eax, 0x80000001
+    cpuid
+    and edx, (1 << 29) | (1 << 20)       ; Long mode and NX required
+    cmp edx, (1 << 29) | (1 << 20)
+    jne .boot_error_no_multiboot
 
     ; -------------------------------------------------------------------------
     ; Step 4: Build initial page tables
@@ -261,6 +289,7 @@ _start:
     jmp GDT64_CODE_SEL:.long_mode_entry ; Far jump: selector:offset
 
 .boot_error_no_multiboot:
+    mov word [0xB8000], 0x4F45           ; Early fatal marker E
     ; Multiboot2 magic check failed — hang forever
     ; (No VGA driver yet, so we can't print an error)
     hlt
@@ -271,6 +300,7 @@ _start:
 ; We are now in full 64-bit mode
 ; =============================================================================
 bits 64
+default abs
 section .text
 
 .long_mode_entry:

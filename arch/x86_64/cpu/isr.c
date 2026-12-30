@@ -12,6 +12,7 @@
 #include <kernel/log.h>
 #include <lib/stdio.h>
 #include <kernel/types.h>
+#include <hal/cpu.h>
 
 /* ==========================================================================
  * Exception Names Table

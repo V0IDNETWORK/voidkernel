@@ -1,0 +1,23 @@
+grub-file --is-x86-multiboot2 build/x86_64/voidkernel.elf
+cp build/x86_64/voidkernel.elf build/x86_64/iso/boot/voidkernel.elf
+cp scripts/grub.cfg build/x86_64/iso/boot/grub/grub.cfg
+grub-mkrescue -o build/x86_64/voidkernel.iso build/x86_64/iso
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Drive current: -outdev 'stdio:build/x86_64/voidkernel.iso'
+Media current: stdio file, overwriteable
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data, 66.6g free
+Added to ISO image: directory '/'='/tmp/grub.54KUpx'
+xorriso : UPDATE :     633 files added in 1 seconds
+Added to ISO image: directory '/'='/mnt/c/Users/ilian/Desktop/voidkernel/build/x86_64/iso'
+xorriso : UPDATE :     637 files added in 1 seconds
+xorriso : NOTE : Copying to System Area: 512 bytes from file '/usr/lib/grub/i386-pc/boot_hybrid.img'
+xorriso : UPDATE :  8.28% done
+xorriso : UPDATE :  73.56% done
+ISO image produced: 6373 sectors
+Written to medium : 6373 sectors at LBA 0
+Writing to 'stdio:build/x86_64/voidkernel.iso' completed successfully.
+
+python3 tests/boot_test.py --iso build/x86_64/voidkernel.iso
+PASS: x86_64-bios-128M (3.707 s to serial markers)

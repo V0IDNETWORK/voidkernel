@@ -1,0 +1,436 @@
+{
+  "trailofbits": {
+    "repository": "trailofbits/skills",
+    "revision": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+    "candidates": [
+      "plugins/dwarf-expert/skills/dwarf-expert",
+      "plugins/c-review/skills/c-review",
+      "plugins/audit-context-building/skills/audit-context-building",
+      "plugins/variant-analysis/skills/variant-analysis",
+      "plugins/testing-handbook-skills/skills/address-sanitizer",
+      "plugins/testing-handbook-skills/skills/libfuzzer",
+      "plugins/testing-handbook-skills/skills/harness-writing",
+      "plugins/testing-handbook-skills/skills/coverage-analysis"
+    ],
+    "files": [
+      {
+        "path": "plugins/audit-context-building/skills/audit-context-building/SKILL.md",
+        "bytes": 3991,
+        "sha256": "33fa693dc6e166cfa4919e4373cb6578c009d296234c2ae7cb3cd4e79b443765",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/audit-context-building/skills/audit-context-building/SKILL.md"
+      },
+      {
+        "path": "plugins/audit-context-building/skills/audit-context-building/agents/openai.yaml",
+        "bytes": 253,
+        "sha256": "1d66ff830ff41ce751286d588a0ffeb95ed56d1b42e279fa2c8eebff10f4e59e",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/audit-context-building/skills/audit-context-building/agents/openai.yaml"
+      },
+      {
+        "path": "plugins/audit-context-building/skills/audit-context-building/assets/trail-of-bits-mark.svg",
+        "bytes": 3084,
+        "sha256": "4bf74c789b38dcf6ad762c136b6832363d27ae19fbaa9a18ec18d66ecce6ca05",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/audit-context-building/skills/audit-context-building/assets/trail-of-bits-mark.svg"
+      },
+      {
+        "path": "plugins/audit-context-building/skills/audit-context-building/resources/ANALYSIS_FORMAT.md",
+        "bytes": 2613,
+        "sha256": "029532945776fb0fcbc866f19cd6114fe4152cd3dea1c0f44b266ec13a2cc6e8",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/audit-context-building/skills/audit-context-building/resources/ANALYSIS_FORMAT.md"
+      },
+      {
+        "path": "plugins/audit-context-building/skills/audit-context-building/resources/DOMAIN_NOTES.md",
+        "bytes": 5040,
+        "sha256": "ca3090f7f8d18f7145b253b283f5d33c36b314cea231aae8466bf23f122e2ed1",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/audit-context-building/skills/audit-context-building/resources/DOMAIN_NOTES.md"
+      },
+      {
+        "path": "plugins/audit-context-building/skills/audit-context-building/resources/FUNCTION_MICRO_ANALYSIS_EXAMPLE.md",
+        "bytes": 9056,
+        "sha256": "3351010d83b61bfb34a0359498f153817fdfa6528cead54536b06e035ff2399c",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/audit-context-building/skills/audit-context-building/resources/FUNCTION_MICRO_ANALYSIS_EXAMPLE.md"
+      },
+      {
+        "path": "plugins/c-review/skills/c-review/SKILL.md",
+        "bytes": 12607,
+        "sha256": "a58ba8a68c109a915fb243dca21edb11cf0cdb69c0004500cb8571eb775de246",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/c-review/skills/c-review/SKILL.md"
+      },
+      {
+        "path": "plugins/dwarf-expert/skills/dwarf-expert/SKILL.md",
+        "bytes": 6020,
+        "sha256": "c4623d2d9c5a31c7722a293a96038817631e7d511f256613b4cbfa417c24466a",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/dwarf-expert/skills/dwarf-expert/SKILL.md"
+      },
+      {
+        "path": "plugins/dwarf-expert/skills/dwarf-expert/agents/openai.yaml",
+        "bytes": 232,
+        "sha256": "884e4c17d81e0a5e9fc40430ecef7dd40cff37ae0957600f8ef31f0be8d1478f",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/dwarf-expert/skills/dwarf-expert/agents/openai.yaml"
+      },
+      {
+        "path": "plugins/dwarf-expert/skills/dwarf-expert/assets/trail-of-bits-mark.svg",
+        "bytes": 3084,
+        "sha256": "4bf74c789b38dcf6ad762c136b6832363d27ae19fbaa9a18ec18d66ecce6ca05",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/dwarf-expert/skills/dwarf-expert/assets/trail-of-bits-mark.svg"
+      },
+      {
+        "path": "plugins/testing-handbook-skills/skills/address-sanitizer/SKILL.md",
+        "bytes": 11543,
+        "sha256": "eb9ea8210fa55d50477fbe52993a704e320c88739c10d619864b6ce377ebce25",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/testing-handbook-skills/skills/address-sanitizer/SKILL.md"
+      },
+      {
+        "path": "plugins/testing-handbook-skills/skills/address-sanitizer/agents/openai.yaml",
+        "bytes": 236,
+        "sha256": "cbad1378f4912a71dec8c1c9307b806f787c559e751a5fd1926028f1c0c2e7b5",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/testing-handbook-skills/skills/address-sanitizer/agents/openai.yaml"
+      },
+      {
+        "path": "plugins/testing-handbook-skills/skills/address-sanitizer/assets/trail-of-bits-mark.svg",
+        "bytes": 3084,
+        "sha256": "4bf74c789b38dcf6ad762c136b6832363d27ae19fbaa9a18ec18d66ecce6ca05",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/testing-handbook-skills/skills/address-sanitizer/assets/trail-of-bits-mark.svg"
+      },
+      {
+        "path": "plugins/testing-handbook-skills/skills/coverage-analysis/SKILL.md",
+        "bytes": 21004,
+        "sha256": "9f71cfaffec44f159aa333924a25cdbe3eebd221cc7c0b0175fb93794d3ecacc",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/testing-handbook-skills/skills/coverage-analysis/SKILL.md"
+      },
+      {
+        "path": "plugins/testing-handbook-skills/skills/coverage-analysis/agents/openai.yaml",
+        "bytes": 238,
+        "sha256": "8d2c04a218973d10ece0de787836ade740f6c6a72a5dbbe471c472e58912e72a",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/testing-handbook-skills/skills/coverage-analysis/agents/openai.yaml"
+      },
+      {
+        "path": "plugins/testing-handbook-skills/skills/coverage-analysis/assets/trail-of-bits-mark.svg",
+        "bytes": 3084,
+        "sha256": "4bf74c789b38dcf6ad762c136b6832363d27ae19fbaa9a18ec18d66ecce6ca05",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/testing-handbook-skills/skills/coverage-analysis/assets/trail-of-bits-mark.svg"
+      },
+      {
+        "path": "plugins/testing-handbook-skills/skills/harness-writing/SKILL.md",
+        "bytes": 21244,
+        "sha256": "8efda12f4ab61a7eef4daae88affc7649695d8db5fb2c2a33a78dab2a3fe36c0",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/testing-handbook-skills/skills/harness-writing/SKILL.md"
+      },
+      {
+        "path": "plugins/testing-handbook-skills/skills/harness-writing/agents/openai.yaml",
+        "bytes": 243,
+        "sha256": "ec1c365b051bfbcca2f3495c8eab440939d890064f6e20d51d4650edd649723c",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/testing-handbook-skills/skills/harness-writing/agents/openai.yaml"
+      },
+      {
+        "path": "plugins/testing-handbook-skills/skills/harness-writing/assets/trail-of-bits-mark.svg",
+        "bytes": 3084,
+        "sha256": "4bf74c789b38dcf6ad762c136b6832363d27ae19fbaa9a18ec18d66ecce6ca05",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/testing-handbook-skills/skills/harness-writing/assets/trail-of-bits-mark.svg"
+      },
+      {
+        "path": "plugins/testing-handbook-skills/skills/libfuzzer/SKILL.md",
+        "bytes": 24234,
+        "sha256": "56b2c68b193f7fed4ae00ade6c6395196d44612d140ad51de43d150404dde2eb",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/testing-handbook-skills/skills/libfuzzer/SKILL.md"
+      },
+      {
+        "path": "plugins/testing-handbook-skills/skills/libfuzzer/agents/openai.yaml",
+        "bytes": 234,
+        "sha256": "0edbd68f53abc679b392ac26315d4b3fb0647119a27babeba05b59120f806cb7",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/testing-handbook-skills/skills/libfuzzer/agents/openai.yaml"
+      },
+      {
+        "path": "plugins/testing-handbook-skills/skills/libfuzzer/assets/trail-of-bits-mark.svg",
+        "bytes": 3084,
+        "sha256": "4bf74c789b38dcf6ad762c136b6832363d27ae19fbaa9a18ec18d66ecce6ca05",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/testing-handbook-skills/skills/libfuzzer/assets/trail-of-bits-mark.svg"
+      },
+      {
+        "path": "plugins/variant-analysis/skills/variant-analysis/SKILL.md",
+        "bytes": 3903,
+        "sha256": "7b6b78e499bcb88d05c68254ffc91ebc28edabf4e9808adcc40e2628ebb9407e",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/variant-analysis/skills/variant-analysis/SKILL.md"
+      },
+      {
+        "path": "plugins/variant-analysis/skills/variant-analysis/agents/openai.yaml",
+        "bytes": 247,
+        "sha256": "6d6b67250ba8300e79491ac12e73262f54f2bf50776276fd04607ae4e3006fde",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/variant-analysis/skills/variant-analysis/agents/openai.yaml"
+      },
+      {
+        "path": "plugins/variant-analysis/skills/variant-analysis/assets/trail-of-bits-mark.svg",
+        "bytes": 3084,
+        "sha256": "4bf74c789b38dcf6ad762c136b6832363d27ae19fbaa9a18ec18d66ecce6ca05",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/variant-analysis/skills/variant-analysis/assets/trail-of-bits-mark.svg"
+      },
+      {
+        "path": "plugins/variant-analysis/skills/variant-analysis/references/reporting.md",
+        "bytes": 1547,
+        "sha256": "07a1d8f25537ec3da44b7c6e484bf922ab2eeaee733ced6df423df7bea517906",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/variant-analysis/skills/variant-analysis/references/reporting.md"
+      },
+      {
+        "path": "plugins/variant-analysis/skills/variant-analysis/references/root-cause.md",
+        "bytes": 4209,
+        "sha256": "b4556f22adadc894b22c8df01d98bb94596d4e035386c780fbca73594014660c",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/variant-analysis/skills/variant-analysis/references/root-cause.md"
+      },
+      {
+        "path": "plugins/variant-analysis/skills/variant-analysis/references/searching.md",
+        "bytes": 4585,
+        "sha256": "22834e63e7412220feec9bd1d4cfd9298c17679489ad66d13be450928bf5d158",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/variant-analysis/skills/variant-analysis/references/searching.md"
+      },
+      {
+        "path": "plugins/variant-analysis/skills/variant-analysis/references/triage.md",
+        "bytes": 3587,
+        "sha256": "f1f0277096ae41641be311c783f2f7a1c677c2c6b6e8a485986d8d5ed7fa3653",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/variant-analysis/skills/variant-analysis/references/triage.md"
+      },
+      {
+        "path": "plugins/variant-analysis/skills/variant-analysis/resources/codeql/cpp.ql",
+        "bytes": 3503,
+        "sha256": "efd574081969d2bdd19e1756302d843fdbf936968a72de62eb24d66db43efc0c",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/variant-analysis/skills/variant-analysis/resources/codeql/cpp.ql"
+      },
+      {
+        "path": "plugins/variant-analysis/skills/variant-analysis/resources/codeql/go.ql",
+        "bytes": 2018,
+        "sha256": "d3fa419af29bb15bf81510c54bc1ce0cf55f5b7adbdbf79cc2c8cd922d2365fb",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/variant-analysis/skills/variant-analysis/resources/codeql/go.ql"
+      },
+      {
+        "path": "plugins/variant-analysis/skills/variant-analysis/resources/codeql/java.ql",
+        "bytes": 2365,
+        "sha256": "ee4a92a5cbde67304d17a2c5fb739fe9acf1d39ebac9406e3d3a2c1cbbbb19c1",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/variant-analysis/skills/variant-analysis/resources/codeql/java.ql"
+      },
+      {
+        "path": "plugins/variant-analysis/skills/variant-analysis/resources/codeql/javascript.ql",
+        "bytes": 1733,
+        "sha256": "b6ceaa3acb6ba6fa89903c14c8fd3aa7cf48316e6b2588dcacae51bb423b3526",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/variant-analysis/skills/variant-analysis/resources/codeql/javascript.ql"
+      },
+      {
+        "path": "plugins/variant-analysis/skills/variant-analysis/resources/codeql/python.ql",
+        "bytes": 2447,
+        "sha256": "135ec55760e1e827065e34b002c6d954b4c4293d07233a93d7ff31d9d97528a9",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/variant-analysis/skills/variant-analysis/resources/codeql/python.ql"
+      },
+      {
+        "path": "plugins/variant-analysis/skills/variant-analysis/resources/semgrep/cpp.yaml",
+        "bytes": 2795,
+        "sha256": "41f034c9a5967cc3b87bf5880243ed21f633017111489ee843dd5d002271b10a",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/variant-analysis/skills/variant-analysis/resources/semgrep/cpp.yaml"
+      },
+      {
+        "path": "plugins/variant-analysis/skills/variant-analysis/resources/semgrep/go.yaml",
+        "bytes": 1797,
+        "sha256": "8a8257eb8e0a7150cb7dffa2b64813691fd560de24b0f85fa6640ec2bfc6595f",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/variant-analysis/skills/variant-analysis/resources/semgrep/go.yaml"
+      },
+      {
+        "path": "plugins/variant-analysis/skills/variant-analysis/resources/semgrep/java.yaml",
+        "bytes": 2011,
+        "sha256": "5be3990b052bc9ce5e1aa203d1f3c93cb3cde7d46eba463c24c661fc6b342902",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/variant-analysis/skills/variant-analysis/resources/semgrep/java.yaml"
+      },
+      {
+        "path": "plugins/variant-analysis/skills/variant-analysis/resources/semgrep/javascript.yaml",
+        "bytes": 1715,
+        "sha256": "2f97e3545fcac449820c2d058bcb9cc36822e238b6249efa3a5dcb4f5f576912",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/variant-analysis/skills/variant-analysis/resources/semgrep/javascript.yaml"
+      },
+      {
+        "path": "plugins/variant-analysis/skills/variant-analysis/resources/semgrep/python.yaml",
+        "bytes": 2002,
+        "sha256": "c1ce15574569d45555d582707db030b226763d81b2d521d9e61d6067440948f2",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/variant-analysis/skills/variant-analysis/resources/semgrep/python.yaml"
+      },
+      {
+        "path": "plugins/variant-analysis/skills/variant-analysis/resources/variant-report-template.md",
+        "bytes": 1356,
+        "sha256": "03333c762318a89dd819784a62695f7660713479a5009a15189314400836202f",
+        "url": "https://raw.githubusercontent.com/trailofbits/skills/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/variant-analysis/skills/variant-analysis/resources/variant-report-template.md"
+      }
+    ],
+    "execution": "No downloaded scripts executed"
+  },
+  "extended": [
+    {
+      "repo": "Jeffallan/claude-skills",
+      "rev": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "path": "plugin/skills/cpp-pro/SKILL.md",
+      "bytes": 4875,
+      "sha256": "773fcb9f538606cef713b32598a1937a6423da9fee51e69ad6502f5b9bc60b9e"
+    },
+    {
+      "repo": "Jeffallan/claude-skills",
+      "rev": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "path": "plugin/skills/cpp-pro/references/build-tooling.md",
+      "bytes": 9758,
+      "sha256": "2de7fbd95d6a89c7fd85b6bbdc1dc3aa2472e296c467bf97cd022470c820b74a"
+    },
+    {
+      "repo": "Jeffallan/claude-skills",
+      "rev": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "path": "plugin/skills/cpp-pro/references/concurrency.md",
+      "bytes": 10918,
+      "sha256": "cb772cec134530ed7ca4af25c261d42850ce27e92133657849e09d6cb2544891"
+    },
+    {
+      "repo": "Jeffallan/claude-skills",
+      "rev": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "path": "plugin/skills/cpp-pro/references/memory-performance.md",
+      "bytes": 9104,
+      "sha256": "9bf813632158c49f3843d1b0d803aa710a5ae67a5f37df6420bee42f4f161caa"
+    },
+    {
+      "repo": "Jeffallan/claude-skills",
+      "rev": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "path": "plugin/skills/cpp-pro/references/modern-cpp.md",
+      "bytes": 6565,
+      "sha256": "7410851bb066f5e6d825fab2efe7d767ed0ca2ea44cd377ff4f6ef7f90a21736"
+    },
+    {
+      "repo": "Jeffallan/claude-skills",
+      "rev": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "path": "plugin/skills/cpp-pro/references/templates.md",
+      "bytes": 7908,
+      "sha256": "d7a8e294439879126cd5df5b415eecf171d193f97368a2142607162c106a3ee8"
+    },
+    {
+      "repo": "Jeffallan/claude-skills",
+      "rev": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "path": "plugin/skills/debugging-wizard/SKILL.md",
+      "bytes": 3917,
+      "sha256": "9dc712996f743d1b48e6f57aec344872fd81f6af547d753e5348d91c5b60c56c"
+    },
+    {
+      "repo": "Jeffallan/claude-skills",
+      "rev": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "path": "plugin/skills/debugging-wizard/references/common-patterns.md",
+      "bytes": 3103,
+      "sha256": "34e8957fc8dd44033ce6e968c3fca55259b40ba91dc7eb81a819fd2442b08d0a"
+    },
+    {
+      "repo": "Jeffallan/claude-skills",
+      "rev": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "path": "plugin/skills/debugging-wizard/references/debugging-tools.md",
+      "bytes": 2833,
+      "sha256": "406df18ffd885ed96e8ccb541d22b0d8bcd0342cd7a89cc10b82e2675e118333"
+    },
+    {
+      "repo": "Jeffallan/claude-skills",
+      "rev": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "path": "plugin/skills/debugging-wizard/references/quick-fixes.md",
+      "bytes": 3529,
+      "sha256": "5cb8d18dbf1d445e82af556368098b52c8fa1dc70c63ab2d0897bbc5c5744ab1"
+    },
+    {
+      "repo": "Jeffallan/claude-skills",
+      "rev": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "path": "plugin/skills/debugging-wizard/references/strategies.md",
+      "bytes": 2958,
+      "sha256": "2a28d131e430beb667db1efc5dbc2beaeb38572a76ea998ef0330ab27b2b399e"
+    },
+    {
+      "repo": "Jeffallan/claude-skills",
+      "rev": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "path": "plugin/skills/debugging-wizard/references/systematic-debugging.md",
+      "bytes": 13818,
+      "sha256": "1e4a89c67ddfb8e500d95ee21d9a665c7b1a0204c97f752d03d04e96740a07f9"
+    },
+    {
+      "repo": "Jeffallan/claude-skills",
+      "rev": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "path": "plugin/skills/embedded-systems/SKILL.md",
+      "bytes": 6664,
+      "sha256": "21c026078c37602c0a8c70beddc39874ada03a118d4e8546484f1da757956b9e"
+    },
+    {
+      "repo": "Jeffallan/claude-skills",
+      "rev": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "path": "plugin/skills/embedded-systems/references/communication-protocols.md",
+      "bytes": 11767,
+      "sha256": "c11b9462c6bdc07aa82fe9a0d7c991e84c80416351328efb8006b33580e7da32"
+    },
+    {
+      "repo": "Jeffallan/claude-skills",
+      "rev": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "path": "plugin/skills/embedded-systems/references/memory-optimization.md",
+      "bytes": 10910,
+      "sha256": "573eb22555200e5446dbf0c69bbb9c31b0e1e8c8f5061fc3cdd7c96a7b8668a6"
+    },
+    {
+      "repo": "Jeffallan/claude-skills",
+      "rev": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "path": "plugin/skills/embedded-systems/references/microcontroller-programming.md",
+      "bytes": 9683,
+      "sha256": "422a3eb66c6a0d95ac986efeb0d679494f6678928c9c5a5d41159297746474e1"
+    },
+    {
+      "repo": "Jeffallan/claude-skills",
+      "rev": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "path": "plugin/skills/embedded-systems/references/power-optimization.md",
+      "bytes": 10862,
+      "sha256": "935d9bb0d93e8935479beff2eb986fac4538d965ad0dddb43bee6a48b05466a9"
+    },
+    {
+      "repo": "Jeffallan/claude-skills",
+      "rev": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "path": "plugin/skills/embedded-systems/references/rtos-patterns.md",
+      "bytes": 8117,
+      "sha256": "feab7e2d9a8026c602ea92cb0ac4d6ad47714291d373ab18201979b7ac4f2931"
+    },
+    {
+      "repo": "sickn33/agentic-awesome-skills",
+      "rev": "2795be24e42a8e5beae6d2cdc240c0c49ed8ab15",
+      "path": "skills/assembly-instructions/SKILL.md",
+      "bytes": 3681,
+      "sha256": "0a829e34d37d6470b69faab8a46fd08d47ef50074f2d803d5c5c9b5415cedb43"
+    },
+    {
+      "repo": "sickn33/agentic-awesome-skills",
+      "rev": "2795be24e42a8e5beae6d2cdc240c0c49ed8ab15",
+      "path": "skills/binary-analysis-patterns/LICENSE",
+      "bytes": 1105,
+      "sha256": "357f82a894379fc9fc0a5528d94c54ab23dbab87e3c1d6721dac3d4a9ecce525"
+    },
+    {
+      "repo": "sickn33/agentic-awesome-skills",
+      "rev": "2795be24e42a8e5beae6d2cdc240c0c49ed8ab15",
+      "path": "skills/binary-analysis-patterns/SKILL.md",
+      "bytes": 11226,
+      "sha256": "9fc7ffbbb3b4319a40ee77c3a8b57394df8a01017a556fea5b3c706e504937d3"
+    },
+    {
+      "repo": "sickn33/agentic-awesome-skills",
+      "rev": "2795be24e42a8e5beae6d2cdc240c0c49ed8ab15",
+      "path": "skills/firmware-analyst/LICENSE",
+      "bytes": 1105,
+      "sha256": "357f82a894379fc9fc0a5528d94c54ab23dbab87e3c1d6721dac3d4a9ecce525"
+    },
+    {
+      "repo": "sickn33/agentic-awesome-skills",
+      "rev": "2795be24e42a8e5beae6d2cdc240c0c49ed8ab15",
+      "path": "skills/firmware-analyst/SKILL.md",
+      "bytes": 10959,
+      "sha256": "2231e99bf55cb5ebb67e66611f384ad19d0ec8fac947eccdab241c04e12811e3"
+    },
+    {
+      "repo": "sickn33/agentic-awesome-skills",
+      "rev": "2795be24e42a8e5beae6d2cdc240c0c49ed8ab15",
+      "path": "skills/ghidra-reverse/SKILL.md",
+      "bytes": 2788,
+      "sha256": "8c3e262918739ac26f159991d421ba2c6f6fd943ee4eb96aa3cdc9ad1911ba55"
+    },
+    {
+      "repo": "sickn33/agentic-awesome-skills",
+      "rev": "2795be24e42a8e5beae6d2cdc240c0c49ed8ab15",
+      "path": "skills/ghidra-reverse/references/ghidra-cheatsheet.md",
+      "bytes": 353,
+      "sha256": "bd6fb357f9441f3657dff868d9b9a58db7d9f47d7220e5f8839e4c67276cdd1a"
+    }
+  ]
+}

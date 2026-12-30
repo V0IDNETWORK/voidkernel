@@ -37,7 +37,7 @@ void klog(log_level_t level, const char *fmt, ...)
     if (level < min_log_level) return;
 
     /* Set color for VGA output */
-    if (level < (log_level_t)(sizeof(level_colors) / sizeof(level_colors[0]))) {
+    if (level >= 0 && level < (log_level_t)(sizeof(level_colors) / sizeof(level_colors[0]))) {
         vga_set_color(level_colors[level].fg, level_colors[level].bg);
     }
 

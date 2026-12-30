@@ -1,0 +1,4 @@
+PASS: boot bounds, PMM ownership/exhaustion, formatting and memory regressions
+PASS: gcc ASan+UBSan
+PASS: boot bounds, PMM ownership/exhaustion, formatting and memory regressions
+PASS: clang ASan+UBSan
