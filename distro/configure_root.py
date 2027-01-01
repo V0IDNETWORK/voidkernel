@@ -72,7 +72,7 @@ table inet void_filter {
     chroot('cmake','-S','/usr/share/void/desktop','-B','/var/cache/void-effects-build','-DCMAKE_INSTALL_PREFIX=/usr')
     chroot('cmake','--build','/var/cache/void-effects-build','-j2')
     chroot('cmake','--install','/var/cache/void-effects-build')
-    put('/etc/mkinitcpio.conf.d/void-live.conf','MODULES=(virtio_pci virtio_blk virtio_scsi virtio_net virtio_gpu sr_mod isofs loop squashfs overlay)\nHOOKS=(base udev modconf archiso block filesystems keyboard)\nCOMPRESSION="zstd"\n')
+    put('/etc/mkinitcpio.conf.d/void-live.conf','MODULES=(virtio_pci virtio_blk virtio_scsi virtio_net virtio_gpu sr_mod isofs loop squashfs overlay)\nHOOKS=(base udev microcode modconf archiso block filesystems keyboard)\nCOMPRESSION="zstd"\n')
     kernel_dirs=list((root/'usr/lib/modules').glob('*'))
     kernels=[p.name for p in kernel_dirs if (p/'vmlinuz').exists()]
     if len(kernels)!=1:raise SystemExit('Expected exactly one installed Linux LTS kernel')

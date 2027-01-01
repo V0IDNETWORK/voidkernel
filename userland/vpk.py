@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """VOID PKG CLI: preserved VPM backends plus owned modular collections and package verification."""
 import argparse
+import copy
 from datetime import datetime, timezone
 import json
 import os
@@ -183,7 +184,7 @@ def change_plan(data, state, kind, action, names):
     return groups, packages, selections
 
 
-def collection_change(data, kind, action, names, preview=False):
+def collection_change(data, kind, action, names, preview=False, executor=None):
     expand(data, kind, names)  # Refuse unknown identifiers before entering the transaction lock.
     path = STATE/'collections.json'
     if preview:
@@ -196,6 +197,7 @@ def collection_change(data, kind, action, names, preview=False):
     with vpm.locked_source('arch') as journal:
         STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
         state = read_state(path, data)
+        original = copy.deepcopy(state)
         groups, packages, selections = change_plan(data, state, kind, action, names)
         before = inventory()
         desired = set(packages)
@@ -208,7 +210,8 @@ def collection_change(data, kind, action, names, preview=False):
         vpm.write_record(path, state)
         try:
             if packages:
-                record = vpm.run_locked(journal, 'arch', 'install' if action == 'install' else 'remove-exact', packages)
+                arguments = {} if executor is None else dict(executor=executor)
+                record = vpm.run_locked(journal, 'arch', 'install' if action == 'install' else 'remove-exact', packages, **arguments)
                 state['pending']['vpm_transaction'] = record['id']
             after = inventory()
             removed = before - after
@@ -241,6 +244,10 @@ def collection_change(data, kind, action, names, preview=False):
                             break
             state.update(status='idle', selections=selections, last_transaction=state.pop('pending'))
             vpm.write_record(path, state)
+        except vpm.TransactionCancelled:
+            original['last_transaction'] = dict(state['pending'], state='cancelled')
+            vpm.write_record(path, original)
+            raise
         except BaseException:
             state['status'] = 'interrupted'
             vpm.write_record(path, state)

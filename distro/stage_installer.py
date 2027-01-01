@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage current headless installation tools into the existing dedicated target root."""
+"""Stage VOID applications and the optional interactive installer on the live root."""
 import configparser
 import hashlib
 import json
@@ -11,6 +11,38 @@ import tempfile
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from void_release_check import private
+
+
+def stage_installer_console(root):
+    # The installer menu entry reserves tty1. Serial and other logins stay independent.
+    units = root/'etc/systemd/system'
+    wants = units/'multi-user.target.wants'
+    wants.mkdir(parents=True, exist_ok=True)
+    unit = units/'void-installer.service'
+    unit.write_text('''[Unit]
+Description=VOID OS guided installation
+ConditionKernelCommandLine=archisobasedir=void
+ConditionKernelCommandLine=void.installer=1
+ConditionPathExists=/dev/tty1
+After=systemd-user-sessions.service systemd-vconsole-setup.service
+OnSuccess=graphical.target
+OnFailure=graphical.target
+
+[Service]
+Type=idle
+Environment=VOID_INSTALLER_CONSOLE=1
+ExecStart=/usr/bin/void-install wizard
+StandardInput=tty
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+''')
+    link = wants/unit.name
+    if link.is_symlink():
+        link.unlink()
+    link.symlink_to('../' + unit.name)
 
 
 def stage_appearance(root):
@@ -36,12 +68,17 @@ def stage_appearance(root):
 
 
 def stage(root, project):
+    from void_app_launchers import APPS, gnome_prerequisites, stage_apps, stage_gnome
     root = root.resolve()
     if root != Path('/var/tmp/void-os/root.x86_64') or not (root / 'etc/void-release').is_file():
         raise ValueError('only the configured dedicated VOID target root is accepted')
     share = root / 'usr/share/void'
     # Do not inherit ownership/modes from a Windows checkout or ship stale Python modules.
     source = project / 'userland'
+    gnome_prerequisites(root)
+    for title, module, icon in APPS.values():
+        if not (source/module).is_file():
+            raise ValueError('application source absent: '+module)
     for tree in (source, share):
         if tree.is_symlink() or any(p.is_symlink() for p in tree.rglob('*')):
             raise ValueError('userland symlinks are not supported')
@@ -63,14 +100,20 @@ def stage(root, project):
             target.write_bytes(payload)
     shutil.copyfile(project/'assets/void.jpg', share/'desktop/void.jpg')
     stage_appearance(root)
+    stage_installer_console(root)
+    stage_apps(root, project)
+    stage_gnome(root)
     for name, module in {'void-install': 'void_installer.py', 'void-recovery': 'void_recovery.py', 'vpk': 'vpk.py'}.items():
         path = root / 'usr/bin' / name
         path.write_text('#!/bin/sh\nexec python3 /usr/share/void/' + module + ' "$@"\n')
         path.chmod(0o755)
     # Keep the command-line installer accessible from the application launcher without a privileged GUI daemon.
     launcher = root / 'usr/share/applications/void-install.desktop'
-    launcher.write_text('[Desktop Entry]\nType=Application\nName=Install VOID OS (CLI)\n'
-        'Exec=konsole --hold -e sudo void-install wizard\nIcon=system-software-install\nCategories=System;\n')
+    launcher.write_text('[Desktop Entry]\nType=Application\nName=Install VOID OS\n'
+        'Comment=Review and confirm a whole-disk installation in the terminal\n'
+        'Exec=/usr/bin/void-installer\nIcon=system-software-install\nCategories=System;\n')
+    (launcher.parent/'void-main-tools.desktop').write_text('[Desktop Entry]\nType=Application\nName=VOID Main tools\n'
+        'Exec=/usr/bin/void-center\nIcon=applications-utilities\nCategories=Utility;\n')
     # Retain both launchable applications. The control center opens on demand.
     autostart = root / 'etc/xdg/autostart/void-glass.desktop'
     if autostart.exists():

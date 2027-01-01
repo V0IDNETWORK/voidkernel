@@ -36,24 +36,28 @@ def qa_disk():
 def desktop(username):
     account = pwd.getpwnam(username)
     runtime = Path('/run/user')/str(account.pw_uid)
+    marker = Path('/etc/void-desktop')
+    gnome = marker.is_file() and marker.read_text().strip() == 'gnome'
+    processes = ('gnome-shell',) if gnome else ('kwin_wayland', 'plasmashell')
     deadline = time.monotonic()+150
     while time.monotonic() < deadline:
         sockets = [p.name for p in runtime.glob('wayland-*') if p.is_socket()]
         if sockets and all(subprocess.run(['pgrep', '-u', str(account.pw_uid), '-x', name],
                                           stdout=subprocess.DEVNULL).returncode == 0
-                           for name in ('kwin_wayland', 'plasmashell')):
+                           for name in processes):
             break
         time.sleep(2)
     if not sockets:
         raise RuntimeError('Wayland session socket unavailable')
-    for process in ('kwin_wayland', 'plasmashell'):
+    for process in processes:
         command(['pgrep', '-u', str(account.pw_uid), '-x', process])
     sessions = json.loads(command(['loginctl', 'list-sessions', '--json=short']))
     matching = [s for s in sessions if str(s.get('uid')) == str(account.pw_uid)]
     types = [command(['loginctl', 'show-session', s['session'], '-p', 'Type', '--value']).strip() for s in matching]
     if 'wayland' not in types:
         raise RuntimeError('no real Wayland login session')
-    return dict(user=username, compositor='kwin_wayland', shell='plasmashell', session_types=types, wayland_sockets=sockets)
+    return dict(user=username, compositor='mutter' if gnome else 'kwin_wayland',
+                shell='gnome-shell' if gnome else 'plasmashell', session_types=types, wayland_sockets=sockets)
 
 
 def metrics():
@@ -115,6 +119,21 @@ def failed_upgrade():
     return dict(snapshot=name, pacman_failed=True, inventory_preserved=True, retry_blocked=True)
 
 
+def applications(username):
+    runtime = Path('/run/user')/str(pwd.getpwnam(username).pw_uid)
+    sockets = [entry.name for entry in runtime.glob('wayland-*') if entry.is_socket()]
+    if not sockets:
+        raise RuntimeError('application journey requires a real Wayland session')
+    output = command(['runuser', '-u', username, '--', 'env', 'XDG_SESSION_TYPE=wayland',
+        'XDG_RUNTIME_DIR='+str(runtime), 'WAYLAND_DISPLAY='+sockets[0],
+        'DBUS_SESSION_BUS_ADDRESS=unix:path='+str(runtime/'bus'),
+        'python3', '-u', '/run/void-qa-seed/application_acceptance.py'], timeout=180)
+    for line in output.splitlines():
+        if line.startswith('VOID_QA:ARTIFACT '):
+            print(line, flush=True)
+    return json.loads(next(line for line in reversed(output.splitlines()) if line.startswith('{')))
+
+
 def main():
     phase = sys.argv[1]
     report = dict(phase=phase, recorded_utc=datetime.now(timezone.utc).isoformat(), checks=[], passed=False)
@@ -144,6 +163,7 @@ def main():
         print('VOID_QA:PASSWORD_INPUT', flush=True)
         password = sys.stdin.readline().removesuffix('\n')
         check('live_wayland', lambda:desktop(username))
+        check('live_graphical_applications', lambda:applications(username))
         check('whole_disk_install', lambda:void_installer.install(plan, plan['confirmation'], password))
         password = None
     elif phase == 'restore':
@@ -157,6 +177,7 @@ def main():
         check('offline_restore', lambda:void_recovery.restore(disk, snapshot, preview['confirmation']))
     else:
         check('desktop_wayland', lambda:desktop(username))
+        check('graphical_applications', lambda:applications(username))
         time.sleep(20)
         check('idle_and_command_launch_measurements', metrics)
         if phase == 'installed':
@@ -206,7 +227,8 @@ def main():
                     raise RuntimeError('unexpected HTTPS response')
                 return dict(status=response.status, url=response.url, certificate_verification=True)
         check('https', https)
-        check('package_inventory_integrity', lambda:command(['pacman','-Qk','linux-lts','kwin','python','gcc','nftables']))
+        shell_package = 'gnome-shell' if Path('/etc/void-desktop').is_file() else 'kwin'
+        check('package_inventory_integrity', lambda:command(['pacman','-Qk','linux-lts',shell_package,'python','gcc','nftables']))
         import vpm
         check('package_signature_policy', vpm.signature_guard)
         check('package_manager_doctor', lambda:command(['vpk','doctor']) if Path('/usr/bin/vpk').exists() else command(['vpm','doctor']))
@@ -245,6 +267,9 @@ def main():
             def account_isolation():
                 if Path('/etc/sddm.conf.d/void-live.conf').exists():
                     raise RuntimeError('live autologin survived installation')
+                gdm = Path('/etc/gdm/custom.conf')
+                if gdm.is_file() and re.search(r'^\s*AutomaticLoginEnable\s*=\s*True\s*$', gdm.read_text(), re.M | re.I):
+                    raise RuntimeError('GDM live autologin survived installation')
                 share = Path('/usr/share/void')
                 for entry in [share, *share.rglob('*')]:
                     metadata = entry.lstat()

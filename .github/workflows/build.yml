@@ -30,6 +30,9 @@ jobs:
           python3 tests/test_sbom.py
           python3 tests/test_release_sign.py
           python3 tests/test_release_check.py
+          python3 tests/test_research_check.py
+          python3 tests/test_app_center.py
+          python3 tools/void_research_check.py
           python3 tests/test_installer.py
           python3 tests/gui_test.py --firmware bios
           python3 tests/gui_test.py --firmware uefi

@@ -17,7 +17,7 @@ This development tree is not a production-ready workstation or final release.
 | VOIDKERNEL x86_64 | BIOS/UEFI QEMU software framebuffer desktop, VOID logo, PS/2 input, movable windows, shell, RAMFS, device inventory and bounded x64 Ring 3 PE execution | volatile files; limited original Win32 samples; no Linux ABI, native networking or broad Windows compatibility |
 | VOIDKERNEL ARM64 | QEMU virt serial boot, DTB, memory/RAMFS checks, exception return and timer interrupts | flat-address port; no desktop/user-isolation parity or phone support |
 | VOIDKERNEL RISC-V 64 | QEMU virt/OpenSBI serial boot and port subsystem markers | no graphical or Linux userspace compatibility claim |
-| VOID OS Desktop | separate Arch-derived Linux target root with LTS kernel, Plasma/KWin/Wayland, Firefox, developer/network packages, VPM and Qt/QML source | RC5 passed virtual installation, desktop login, package and offline root restore checks. Curated promotion and physical tests remain pending. |
+| VOID OS Desktop | separate Arch-derived Linux target root with LTS kernel, GNOME/Wayland, Firefox, Software Center, developer/network packages, VPM and Qt/QML source | January 1 GNOME development image available; fresh installation acceptance failed at the installed login screen. Stable promotion, recovery and physical tests remain pending. |
 | Shared Core | headless API/settings/event contracts, read-adapter dispatch, ten palettes, IANA timezone validation and regression tests | identity/sync, complete package/update APIs and mobile adapters remain future work |
 
 Fresh native build/boot checks, BIOS and UEFI GUI scenarios, host sanitizers,
@@ -27,9 +27,13 @@ samples. The earlier concurrent-build GUI timeout was resolved by successful
 repeats. Final aggregate validation still requires the completed documentation
 and file review; retain the resulting artifact manifest as release evidence.
 
-On 31 December 2026, the local Desktop RC5 image passed all 33 checks in a
-fresh QEMU installation and recovery run. Firefox loaded a verified HTTPS page
-after recovery. The image remains a local candidate pending release review.
+The January 1, 2027 GNOME image is published as a development prerelease on
+[GitHub Releases](https://github.com/V0IDNETWORK/voidkernel/releases/tag/desktop-gnome-dev-2027.01.01).
+Its two download parts join into the original ISO. Read the
+[download instructions, checksum and known failures](docs/releases/2027-01-01-gnome-development.md).
+This existing image predates some source changes in the publication commit.
+Fresh full installation/recovery acceptance has not passed. Earlier Plasma RC5
+passed its historical 33-check virtual installation/recovery run on December 31.
 See the [RC5 results and package SBOM](docs/testing/RC5.md),
 [earlier RC4 results](docs/testing/RC4.md), [installation guide](INSTALL.md),
 [build instructions](BUILD.md), [package manager](PACKAGE_MANAGER.md),
@@ -110,6 +114,24 @@ also covers hardware, performance, profiles, compatibility and implementation sp
 Previous calendar milestones and historical checked lists do not establish
 verification. Preserve upstream history and existing work; publish expanded
 artifacts only with current manifests, test results and explicit limitations.
+
+## Engineering research and release gates
+
+Current execution: the native [Software Center](docs/VOID_APP_CENTER.md) now uses
+real VPM/VPK transactions with disposable installation/removal smoke evidence.
+The [current Stable release decision](reports/VOID_OS_RELEASE_CERTIFICATION.md) is
+NO-GO. The GNOME image and diagnostic VM evidence now exist; fresh full
+installation/recovery acceptance remains incomplete. Development publication
+does not satisfy the Stable gates.
+
+The [research knowledge base](research/README.md) records reviewed upstream sources,
+bounded findings, decisions and unfinished investigations. Validate its structure
+with `python3 -B tools/void_research_check.py`. This does not install software or
+approve upstream claims. See the [current audit](VOID_OS_CURRENT_STATE_AUDIT.md),
+[test report](VOID_OS_TEST_REPORT.md) and [release decision](VOID_OS_RELEASE_REPORT.md).
+The current gate requires schema 2 acceptance evidence; legacy reports cannot
+bypass failed-update recovery checks. Passing offline checks alone never authorizes
+a Stable release.
 
 Project source: [MIT license](LICENSE). Upstream kernels, distribution packages
 and dependencies retain their own licenses.

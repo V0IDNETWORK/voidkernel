@@ -1,0 +1,41 @@
+{
+  "checkedAt": "2027-01-01T14:56:46Z",
+  "releases": [
+    {
+      "tag": "bootstrap-2026.12.30",
+      "name": "VOIDKERNEL local bootstrap — x86_64 / ARM64 / RISC-V 64",
+      "publishedAt": "2026-12-30T08:13:34Z",
+      "prerelease": true,
+      "url": "https://github.com/V0IDNETWORK/voidkernel/releases/tag/bootstrap-2026.12.30",
+      "sourceUrl": "https://github.com/V0IDNETWORK/voidkernel/archive/refs/tags/bootstrap-2026.12.30.zip",
+      "track": "kernel",
+      "assets": [
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 438,
+          "url": "https://github.com/V0IDNETWORK/voidkernel/releases/download/bootstrap-2026.12.30/SHA256SUMS.txt"
+        },
+        {
+          "name": "voidkernel-aarch64-bootstrap-20261230.tar.gz",
+          "size": 12710,
+          "url": "https://github.com/V0IDNETWORK/voidkernel/releases/download/bootstrap-2026.12.30/voidkernel-aarch64-bootstrap-20261230.tar.gz"
+        },
+        {
+          "name": "voidkernel-local-bootstrap-20261230.zip",
+          "size": 4064315,
+          "url": "https://github.com/V0IDNETWORK/voidkernel/releases/download/bootstrap-2026.12.30/voidkernel-local-bootstrap-20261230.zip"
+        },
+        {
+          "name": "voidkernel-riscv64-bootstrap-20261230.tar.gz",
+          "size": 16498,
+          "url": "https://github.com/V0IDNETWORK/voidkernel/releases/download/bootstrap-2026.12.30/voidkernel-riscv64-bootstrap-20261230.tar.gz"
+        },
+        {
+          "name": "voidkernel-x86_64-bootstrap-20261230.tar.gz",
+          "size": 3647285,
+          "url": "https://github.com/V0IDNETWORK/voidkernel/releases/download/bootstrap-2026.12.30/voidkernel-x86_64-bootstrap-20261230.tar.gz"
+        }
+      ]
+    }
+  ]
+}

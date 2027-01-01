@@ -12,6 +12,16 @@ import subprocess
 from urllib.parse import unquote, urlsplit
 
 
+PORTAL_DOCUMENTATION_SOURCES = {
+    "portal/public/docs/start.md": "README.md",
+    "portal/public/docs/install.md": "INSTALL.md",
+    "portal/public/docs/kernel.md": "BUILD.md",
+    "portal/public/docs/architecture.md": "docs/architecture/VOID_SYSTEM_ARCHITECTURE.md",
+    "portal/public/docs/releases.md": "reports/VOID_OS_RELEASE_CERTIFICATION.md",
+    "portal/public/docs/contribute.md": "CONTRIBUTING.md",
+}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="build/local/file-review.json")
@@ -23,7 +33,7 @@ def main() -> None:
     entries, failures = [], []
     for base, directories, names in os.walk(root):
         directories[:] = sorted(name for name in directories
-            if name not in {".git", "__pycache__"} and not (Path(base) == root and name in {"build", "youtube", "output", ".playwright-cli"}))
+            if name not in {".git", "__pycache__", "node_modules", "dist", ".vercel"} and not (Path(base) == root and name in {"build", "youtube", "output", ".playwright-cli"}))
         for name in sorted(names):
             if name.lower().startswith("codex-session-") and name.lower().endswith(".md"):
                 continue
@@ -53,14 +63,23 @@ def main() -> None:
                         failures.append({"path": relative, "issue": result.stderr.strip()})
                     entry["checks"].append("bash-syntax")
                 elif path.suffix == ".md":
-                    for target in re.findall(r"\]\(([^)]+)\)", text):
-                        target = target.strip().strip("<>")
-                        if urlsplit(target).scheme or target.startswith("#"):
-                            continue
-                        target_path = unquote(target.split("#")[0])
-                        if target_path and not (path.parent / target_path).exists():
-                            failures.append({"path": relative, "issue": f"missing link: {target}"})
-                    entry["checks"].append("local-markdown-links")
+                    canonical = PORTAL_DOCUMENTATION_SOURCES.get(relative)
+                    if canonical:
+                        entry["canonical_documentation_source"] = canonical
+                        entry["link_check_scope"] = ("Copied portal snapshot: relative links are checked at the canonical source; "
+                                                     "portal/scripts/check.mjs verifies exact snapshot bytes")
+                        entry["checks"].append("local-markdown-links-via-canonical-source")
+                        if not (root / canonical).is_file():
+                            failures.append({"path": relative, "issue": "missing canonical documentation source"})
+                    else:
+                        for target in re.findall(r"\]\(([^)]+)\)", text):
+                            target = target.strip().strip("<>")
+                            if urlsplit(target).scheme or target.startswith("#"):
+                                continue
+                            target_path = unquote(target.split("#")[0])
+                            if target_path and not (path.parent / target_path).exists():
+                                failures.append({"path": relative, "issue": f"missing link: {target}"})
+                        entry["checks"].append("local-markdown-links")
                 for expression in (r"gh[pousr]_[A-Za-z0-9_]{30,}",
                                    r"github_pat_[A-Za-z0-9_]{30,}",
                                    r"-----BEGIN [A-Z ]*PRIVATE KEY-----"):
@@ -71,7 +90,7 @@ def main() -> None:
             except (UnicodeError, SyntaxError, ValueError) as error:
                 failures.append({"path": relative, "issue": str(error)})
     report = {"recorded_utc": datetime.now(timezone.utc).isoformat(),
-              "scope": "Project files excluding build, local media, browser output, .git, session exports, private environment/key files and bytecode",
+              "scope": "Project files excluding build, local media, browser output, .git, session exports, private environment/key files, bytecode and generated node_modules/dist/.vercel directories",
               "limitations": "Format/link checks and inventory do not prove runtime correctness; see build and QEMU evidence",
               "files": entries, "counts": dict(Counter(Path(item["path"]).suffix or "[no extension]" for item in entries)),
               "passed": not failures, "failures": failures}

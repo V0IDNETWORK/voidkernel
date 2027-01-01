@@ -129,12 +129,19 @@ def configure_target(root, plan, password):
     def chroot(*argv, **kwargs):
         return run(['arch-chroot', root, *argv], **kwargs)
     root_write(root, 'etc/hostname', plan['hostname'] + '\n')
+    if (root/'etc/void-desktop').is_file():
+        root_write(root, 'etc/gdm/custom.conf', '[daemon]\nAutomaticLoginEnable=False\nDefaultSession=gnome.desktop\n')
     localtime = root / 'etc/localtime'
     if localtime.exists() or localtime.is_symlink():
         localtime.unlink()
     localtime.symlink_to('/usr/share/zoneinfo/' + plan['timezone'])
     for relative in ('etc/sddm.conf.d/void-live.conf', 'etc/mkinitcpio.conf.d/void-live.conf',
                      'etc/systemd/system/multi-user.target.wants/void-qa.service',
+                     'etc/systemd/system/multi-user.target.wants/void-installer.service',
+                     'etc/systemd/system/void-installer.service',
+                     'usr/share/applications/void-install.desktop',
+                     'usr/share/applications/void-installer.desktop',
+                     'etc/xdg/autostart/void-setup.desktop',
                      'etc/xdg/autostart/void-glass.desktop'):
         path = root / relative
         if path.exists() or path.is_symlink():
@@ -150,7 +157,7 @@ def configure_target(root, plan, password):
     chroot('passwd', '-l', 'root')
     root_write(root, 'etc/mkinitcpio.conf.d/void-installed.conf',
         'MODULES=(virtio_pci virtio_blk virtio_scsi btrfs)\n'
-        'HOOKS=(base systemd modconf keyboard block filesystems fsck)\nCOMPRESSION="zstd"\n')
+        'HOOKS=(base systemd microcode modconf keyboard block filesystems fsck)\nCOMPRESSION="zstd"\n')
     root_write(root, 'etc/sysctl.d/40-void.conf',
         'kernel.kptr_restrict=2\nkernel.dmesg_restrict=1\nfs.protected_hardlinks=1\nfs.protected_symlinks=1\n')
     chroot('mkinitcpio', '-P')
@@ -244,6 +251,10 @@ def install(plan, confirmation, password):
         chroot('grub-install', '--target=x86_64-efi', '--efi-directory=/boot/efi',
                '--bootloader-id=VOID', '--removable', '--no-nvram', '--recheck')
         root_write(target, 'boot/grub/grub.cfg', boot_config(filesystem_uuid))
+        for artifact in ('boot/vmlinuz-linux-lts','boot/initramfs-linux-lts.img',
+                         'boot/efi/EFI/BOOT/BOOTX64.EFI','boot/grub/i386-pc/core.img'):
+            if not (target/artifact).is_file() or not (target/artifact).stat().st_size:
+                raise RuntimeError('Boot artifact missing: '+artifact)
         receipt = dict(schema_version=1, recorded_utc=datetime.now(timezone.utc).isoformat(),
             state='installed_awaiting_reboot_test', plan=plan, filesystem_uuid=filesystem_uuid,
             bootloaders=['i386-pc', 'x86_64-efi fallback'], seconds=round(time.monotonic()-started, 3),
@@ -257,6 +268,22 @@ def install(plan, confirmation, password):
     return receipt
 
 
+def review_installation(plan):
+    disk = plan['disk']
+    print('\nReview installation')
+    print(f"Disk      {disk['path']}  ({disk['bytes'] / 1024**3:.1f} GiB)")
+    print(f"Model     {json.dumps(disk['model'])}    Serial  {json.dumps(disk['serial'])}")
+    print('Current partitions  ' + (', '.join(disk['existing_partitions']) or 'none'))
+    print(f"Account   {plan['username']}@{plan['hostname']}    Time zone  {plan['timezone']}")
+    print('New GPT layout')
+    for entry in plan['layout']:
+        size = f"{entry['size_mib']} MiB" if 'size_mib' in entry else 'remaining space'
+        print(f"  {entry['number']}  {entry['purpose']}  ({size})")
+    print('Disk encryption is disabled. Dual boot is unsupported.')
+    print('\n' + plan['operation'])
+    print(plan['confirmation'], flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['disks', 'plan', 'install', 'wizard'])
@@ -267,12 +294,16 @@ def main():
     parser.add_argument('--confirm', help='exact ERASE phrase from plan; omission asks interactively')
     parser.add_argument('--password-stdin', action='store_true', help='read password on stdin; never use an argv password')
     args = parser.parse_args()
+    console = args.action == 'wizard' and os.environ.get('VOID_INSTALLER_CONSOLE') == '1'
     try:
         if args.action == 'wizard':
             if args.confirm is not None or args.password_stdin or not sys.stdin.isatty():
                 raise ValueError('wizard requires an interactive terminal and manual confirmation')
             print('VOID OS | Whole-disk installation')
-            print('This erases every partition on the selected disk. Press Ctrl+C to cancel before confirmation.')
+            print('Choose an unmounted disk of at least 16 GiB. All its data will be erased.')
+            print('Nothing is written until you confirm the plan and enter your password twice.')
+            if console:
+                print('Press Enter at the disk prompt to open the live desktop instead.')
             print(run(['lsblk', '--tree', '--output', 'PATH,TYPE,SIZE,MODEL,SERIAL,RO,MOUNTPOINTS'], capture=True))
             args.disk = input('Whole disk path (blank cancels): ').strip()
             if not args.disk:
@@ -287,12 +318,18 @@ def main():
         if not args.disk:
             raise ValueError('--disk is required')
         plan = make_plan(inspect_disk(args.disk), args.username, args.hostname, args.timezone)
-        print(json.dumps(plan, indent=2), flush=True)
+        if args.action == 'wizard':
+            review_installation(plan)
+        else:
+            print(json.dumps(plan, indent=2), flush=True)
         if args.action == 'plan':
             return
         confirmation = args.confirm
         if confirmation is None:
-            confirmation = input('All data on the displayed disk will be lost. Type the exact confirmation phrase: ')
+            confirmation = input('Type the full ERASE phrase above (blank cancels): ')
+            if not confirmation and args.action == 'wizard':
+                print('Installation cancelled. No disk changes made.')
+                return
         if confirmation != plan['confirmation']:
             raise ValueError('confirmation does not match; no disk changes made')
         if args.password_stdin:
@@ -302,8 +339,15 @@ def main():
             if password != getpass.getpass('Repeat password: '):
                 raise ValueError('passwords do not match')
         install(plan, confirmation, password)
+        if args.action == 'wizard':
+            print('Installation complete. Restart and remove the boot medium to start VOID OS from disk.')
+            if console:
+                input('Press Enter to open the live desktop. You can restart from its power menu. ')
     except (OSError, RuntimeError, ValueError, KeyError, subprocess.TimeoutExpired, EOFError) as error:
-        parser.exit(2, f'VOID installer: {error}\n')
+        print(f'VOID installer: {error}', file=sys.stderr)
+        if console and sys.stdin.isatty() and not isinstance(error, EOFError):
+            input('Press Enter to open the live desktop and retry from Install VOID OS. ')
+        parser.exit(2)
 
 
 if __name__ == '__main__':

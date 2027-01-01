@@ -1,0 +1,1805 @@
+{
+  "version": 1,
+  "tools": [
+    {
+      "name": "Clock",
+      "package": "kclock",
+      "category": "Desktop essentials",
+      "description": "Set alarms, timers and world clocks."
+    },
+    {
+      "name": "CopyQ",
+      "package": "copyq",
+      "category": "Desktop essentials",
+      "description": "Organize clipboard history in searchable tabs."
+    },
+    {
+      "name": "Filelight",
+      "package": "filelight",
+      "category": "Desktop essentials",
+      "description": "Find large folders on a radial disk map."
+    },
+    {
+      "name": "KCalc",
+      "package": "kcalc",
+      "category": "Desktop essentials",
+      "description": "Calculate percentages and scientific expressions."
+    },
+    {
+      "name": "KCharSelect",
+      "package": "kcharselect",
+      "category": "Desktop essentials",
+      "description": "Look up Unicode symbols by name or code point."
+    },
+    {
+      "name": "KColorChooser",
+      "package": "kcolorchooser",
+      "category": "Desktop essentials",
+      "description": "Sample screen colors and copy their codes."
+    },
+    {
+      "name": "KDE Connect",
+      "package": "kdeconnect",
+      "category": "Desktop essentials",
+      "description": "Share files and clipboard text with a paired phone."
+    },
+    {
+      "name": "KDE Menu Editor",
+      "package": "kmenuedit",
+      "category": "Desktop essentials",
+      "description": "Arrange application launchers and edit menu shortcuts."
+    },
+    {
+      "name": "KDialog",
+      "package": "kdialog",
+      "category": "Desktop essentials",
+      "description": "Add desktop prompts to shell scripts."
+    },
+    {
+      "name": "Kronometer",
+      "package": "kronometer",
+      "category": "Desktop essentials",
+      "description": "Time laps and export stopwatch results."
+    },
+    {
+      "name": "KRuler",
+      "package": "kruler",
+      "category": "Desktop essentials",
+      "description": "Measure on-screen distances in pixels."
+    },
+    {
+      "name": "KWeather",
+      "package": "kweather",
+      "category": "Desktop essentials",
+      "description": "Check hourly and daily forecasts for saved places."
+    },
+    {
+      "name": "Plasma Disks",
+      "package": "plasma-disks",
+      "category": "Desktop essentials",
+      "description": "Watch drive health and receive failure warnings."
+    },
+    {
+      "name": "Plasma System Monitor",
+      "package": "plasma-systemmonitor",
+      "category": "Desktop essentials",
+      "description": "Chart resource use by application or process."
+    },
+    {
+      "name": "Spectacle",
+      "package": "spectacle",
+      "category": "Desktop essentials",
+      "description": "Capture a window, screen or rectangular area."
+    },
+    {
+      "name": "AbiWord",
+      "package": "abiword",
+      "category": "Office and writing",
+      "description": "Draft and format documents in a lightweight editor."
+    },
+    {
+      "name": "Calligra",
+      "package": "calligra",
+      "category": "Office and writing",
+      "description": "Create office documents with KDE applications."
+    },
+    {
+      "name": "CherryTree",
+      "package": "cherrytree",
+      "category": "Office and writing",
+      "description": "Organize rich text notes in nested branches."
+    },
+    {
+      "name": "FocusWriter",
+      "package": "focuswriter",
+      "category": "Office and writing",
+      "description": "Write in full screen and track daily goals."
+    },
+    {
+      "name": "ghostwriter",
+      "package": "ghostwriter",
+      "category": "Office and writing",
+      "description": "Write Markdown with a live formatted preview."
+    },
+    {
+      "name": "Gnumeric",
+      "package": "gnumeric",
+      "category": "Office and writing",
+      "description": "Calculate formulas and analyze spreadsheet data."
+    },
+    {
+      "name": "Kile",
+      "package": "kile",
+      "category": "Office and writing",
+      "description": "Edit and compile LaTeX projects on KDE."
+    },
+    {
+      "name": "LibreOffice",
+      "package": "libreoffice-fresh",
+      "category": "Office and writing",
+      "description": "Write documents, build spreadsheets and present slides."
+    },
+    {
+      "name": "Marknote",
+      "package": "marknote",
+      "category": "Office and writing",
+      "description": "Keep Markdown notebooks organized by topic."
+    },
+    {
+      "name": "Pandoc",
+      "package": "pandoc-cli",
+      "category": "Office and writing",
+      "description": "Convert documents between Markdown, HTML and office formats."
+    },
+    {
+      "name": "Scribus",
+      "package": "scribus",
+      "category": "Office and writing",
+      "description": "Lay out magazines and print-ready brochures."
+    },
+    {
+      "name": "TeXstudio",
+      "package": "texstudio",
+      "category": "Office and writing",
+      "description": "Compose LaTeX with completion and PDF previews."
+    },
+    {
+      "name": "Typst",
+      "package": "typst",
+      "category": "Office and writing",
+      "description": "Typeset reports and papers from plain text."
+    },
+    {
+      "name": "Xournal++",
+      "package": "xournalpp",
+      "category": "Office and writing",
+      "description": "Handwrite notes and annotate PDFs with a stylus."
+    },
+    {
+      "name": "Zim",
+      "package": "zim",
+      "category": "Office and writing",
+      "description": "Link notes together in a personal desktop wiki."
+    },
+    {
+      "name": "Calibre",
+      "package": "calibre",
+      "category": "Reading and scanning",
+      "description": "Organize ebooks and convert them for readers."
+    },
+    {
+      "name": "Document Scanner",
+      "package": "simple-scan",
+      "category": "Reading and scanning",
+      "description": "Crop and rotate pages as you scan them."
+    },
+    {
+      "name": "Foliate",
+      "package": "foliate",
+      "category": "Reading and scanning",
+      "description": "Read EPUB books and bookmark passages."
+    },
+    {
+      "name": "Ghostscript",
+      "package": "ghostscript",
+      "category": "Reading and scanning",
+      "description": "Render PostScript and PDF pages for printing."
+    },
+    {
+      "name": "gImageReader",
+      "package": "gimagereader-qt",
+      "category": "Reading and scanning",
+      "description": "Review recognized text alongside scanned pages."
+    },
+    {
+      "name": "KRename",
+      "package": "krename",
+      "category": "Reading and scanning",
+      "description": "Rename batches of scanned files using numbered patterns."
+    },
+    {
+      "name": "Okular",
+      "package": "okular",
+      "category": "Reading and scanning",
+      "description": "Read documents, highlight text and add margin notes."
+    },
+    {
+      "name": "PDF Arranger",
+      "package": "pdfarranger",
+      "category": "Reading and scanning",
+      "description": "Merge, rotate and reorder PDF pages visually."
+    },
+    {
+      "name": "Poppler tools",
+      "package": "poppler",
+      "category": "Reading and scanning",
+      "description": "Extract text and images from PDF files."
+    },
+    {
+      "name": "qpdf",
+      "package": "qpdf",
+      "category": "Reading and scanning",
+      "description": "Split and assemble PDF documents from the terminal."
+    },
+    {
+      "name": "SANE",
+      "package": "sane",
+      "category": "Reading and scanning",
+      "description": "Acquire scans in scripts with scanimage."
+    },
+    {
+      "name": "Sigil",
+      "package": "sigil",
+      "category": "Reading and scanning",
+      "description": "Edit the text and layout of EPUB books."
+    },
+    {
+      "name": "Skanpage",
+      "package": "skanpage",
+      "category": "Reading and scanning",
+      "description": "Scan multiple pages into one document."
+    },
+    {
+      "name": "Tesseract",
+      "package": "tesseract",
+      "category": "Reading and scanning",
+      "description": "Recognize text in scanned pages using language models."
+    },
+    {
+      "name": "Zathura",
+      "package": "zathura",
+      "category": "Reading and scanning",
+      "description": "Navigate documents with keyboard shortcuts and format plugins."
+    },
+    {
+      "name": "Calcurse",
+      "package": "calcurse",
+      "category": "Planning and finance",
+      "description": "Manage appointments in a terminal calendar."
+    },
+    {
+      "name": "GnuCash",
+      "package": "gnucash",
+      "category": "Planning and finance",
+      "description": "Keep double-entry accounts and reconcile statements."
+    },
+    {
+      "name": "Hamster",
+      "package": "hamster-time-tracker",
+      "category": "Planning and finance",
+      "description": "Track time spent on daily activities."
+    },
+    {
+      "name": "hledger",
+      "package": "hledger",
+      "category": "Planning and finance",
+      "description": "Query journals and create balance sheets in the terminal."
+    },
+    {
+      "name": "HomeBank",
+      "package": "homebank",
+      "category": "Planning and finance",
+      "description": "Categorize personal spending and chart account balances."
+    },
+    {
+      "name": "KAddressBook",
+      "package": "kaddressbook",
+      "category": "Planning and finance",
+      "description": "Organize contacts and import address cards."
+    },
+    {
+      "name": "KAlarm",
+      "package": "kalarm",
+      "category": "Planning and finance",
+      "description": "Schedule desktop reminders and recurring alerts."
+    },
+    {
+      "name": "khal",
+      "package": "khal",
+      "category": "Planning and finance",
+      "description": "Browse and edit local calendar events from the shell."
+    },
+    {
+      "name": "KMyMoney",
+      "package": "kmymoney",
+      "category": "Planning and finance",
+      "description": "Track household accounts and scheduled transactions."
+    },
+    {
+      "name": "KOrganizer",
+      "package": "korganizer",
+      "category": "Planning and finance",
+      "description": "Plan events, to-do lists and recurring appointments."
+    },
+    {
+      "name": "Ledger",
+      "package": "ledger",
+      "category": "Planning and finance",
+      "description": "Generate financial reports from a plain text journal."
+    },
+    {
+      "name": "Merkuro",
+      "package": "merkuro",
+      "category": "Planning and finance",
+      "description": "Keep calendars, contacts and tasks together."
+    },
+    {
+      "name": "Skrooge",
+      "package": "skrooge",
+      "category": "Planning and finance",
+      "description": "Explore spending patterns and monthly budgets."
+    },
+    {
+      "name": "Taskwarrior",
+      "package": "task",
+      "category": "Planning and finance",
+      "description": "Prioritize tasks with projects, tags and due dates."
+    },
+    {
+      "name": "Timewarrior",
+      "package": "timew",
+      "category": "Planning and finance",
+      "description": "Record work intervals and summarize time by tag."
+    },
+    {
+      "name": "aerc",
+      "package": "aerc",
+      "category": "Web and communication",
+      "description": "Process threaded email from the terminal."
+    },
+    {
+      "name": "Akregator",
+      "package": "akregator",
+      "category": "Web and communication",
+      "description": "Follow RSS feeds in a KDE news reader."
+    },
+    {
+      "name": "Chromium",
+      "package": "chromium",
+      "category": "Web and communication",
+      "description": "Visit websites and inspect your own web projects."
+    },
+    {
+      "name": "Claws Mail",
+      "package": "claws-mail",
+      "category": "Web and communication",
+      "description": "Read and sort mail in a lightweight client."
+    },
+    {
+      "name": "Falkon",
+      "package": "falkon",
+      "category": "Web and communication",
+      "description": "Browse with a Qt interface and integrated bookmarks."
+    },
+    {
+      "name": "Firefox",
+      "package": "firefox",
+      "category": "Web and communication",
+      "description": "Browse the web and organize open tabs."
+    },
+    {
+      "name": "KMail",
+      "package": "kmail",
+      "category": "Web and communication",
+      "description": "Organize mail with folders and desktop notifications."
+    },
+    {
+      "name": "Konversation",
+      "package": "konversation",
+      "category": "Web and communication",
+      "description": "Participate in IRC channels from KDE."
+    },
+    {
+      "name": "Lynx",
+      "package": "lynx",
+      "category": "Web and communication",
+      "description": "Read text-heavy websites from a terminal."
+    },
+    {
+      "name": "Mumble",
+      "package": "mumble",
+      "category": "Web and communication",
+      "description": "Talk with groups over low-latency voice chat."
+    },
+    {
+      "name": "NeoChat",
+      "package": "neochat",
+      "category": "Web and communication",
+      "description": "Join Matrix rooms and reply to conversations."
+    },
+    {
+      "name": "Newsboat",
+      "package": "newsboat",
+      "category": "Web and communication",
+      "description": "Read and filter RSS feeds in the terminal."
+    },
+    {
+      "name": "qutebrowser",
+      "package": "qutebrowser",
+      "category": "Web and communication",
+      "description": "Follow links and switch tabs with keyboard commands."
+    },
+    {
+      "name": "Telegram Desktop",
+      "package": "telegram-desktop",
+      "category": "Web and communication",
+      "description": "Exchange messages and files in Telegram chats."
+    },
+    {
+      "name": "Thunderbird",
+      "package": "thunderbird",
+      "category": "Web and communication",
+      "description": "Manage email accounts, calendars and message filters."
+    },
+    {
+      "name": "bat",
+      "package": "bat",
+      "category": "Files and search",
+      "description": "Read source files with line numbers and highlighting."
+    },
+    {
+      "name": "Catfish",
+      "package": "catfish",
+      "category": "Files and search",
+      "description": "Search folders by filename and modification date."
+    },
+    {
+      "name": "Dolphin",
+      "package": "dolphin",
+      "category": "Files and search",
+      "description": "Browse folders in tabs or split panes."
+    },
+    {
+      "name": "eza",
+      "package": "eza",
+      "category": "Files and search",
+      "description": "List files with icons, colors and Git status."
+    },
+    {
+      "name": "fd",
+      "package": "fd",
+      "category": "Files and search",
+      "description": "Find files by extension, name or type."
+    },
+    {
+      "name": "FSearch",
+      "package": "fsearch",
+      "category": "Files and search",
+      "description": "Find files instantly using a local name index."
+    },
+    {
+      "name": "fzf",
+      "package": "fzf",
+      "category": "Files and search",
+      "description": "Select files or lines with fuzzy matching."
+    },
+    {
+      "name": "GNU Diffutils",
+      "package": "diffutils",
+      "category": "Files and search",
+      "description": "Compare text files and show differences line by line."
+    },
+    {
+      "name": "Krusader",
+      "package": "krusader",
+      "category": "Files and search",
+      "description": "Move files between two directory panels."
+    },
+    {
+      "name": "Midnight Commander",
+      "package": "mc",
+      "category": "Files and search",
+      "description": "Copy and compare directories inside a terminal."
+    },
+    {
+      "name": "plocate",
+      "package": "plocate",
+      "category": "Files and search",
+      "description": "Locate files by name using a compact index."
+    },
+    {
+      "name": "Ranger",
+      "package": "ranger",
+      "category": "Files and search",
+      "description": "Browse folder hierarchies in a column view."
+    },
+    {
+      "name": "ripgrep",
+      "package": "ripgrep",
+      "category": "Files and search",
+      "description": "Search text across a project while respecting ignore files."
+    },
+    {
+      "name": "Tree",
+      "package": "tree",
+      "category": "Files and search",
+      "description": "Print folder structures as indented lists."
+    },
+    {
+      "name": "Yazi",
+      "package": "yazi",
+      "category": "Files and search",
+      "description": "Preview files while navigating with the keyboard."
+    },
+    {
+      "name": "7-Zip",
+      "package": "7zip",
+      "category": "Archives and backup",
+      "description": "Pack folders into 7z archives from the terminal."
+    },
+    {
+      "name": "Ark",
+      "package": "ark",
+      "category": "Archives and backup",
+      "description": "Open and create archives from the desktop."
+    },
+    {
+      "name": "GNU gzip",
+      "package": "gzip",
+      "category": "Archives and backup",
+      "description": "Compress streams and rotate text logs."
+    },
+    {
+      "name": "GNU tar",
+      "package": "tar",
+      "category": "Archives and backup",
+      "description": "Bundle directory trees while preserving file permissions."
+    },
+    {
+      "name": "K3b",
+      "package": "k3b",
+      "category": "Archives and backup",
+      "description": "Write data discs and burn ISO images."
+    },
+    {
+      "name": "KBackup",
+      "package": "kbackup",
+      "category": "Archives and backup",
+      "description": "Save selected folders to a sequence of backup archives."
+    },
+    {
+      "name": "Kup",
+      "package": "kup",
+      "category": "Archives and backup",
+      "description": "Plan automatic backups from KDE System Settings."
+    },
+    {
+      "name": "PeaZip",
+      "package": "peazip",
+      "category": "Archives and backup",
+      "description": "Preview and unpack archives in a graphical file manager."
+    },
+    {
+      "name": "rsync",
+      "package": "rsync",
+      "category": "Archives and backup",
+      "description": "Copy only changed files between folders."
+    },
+    {
+      "name": "Syncthing",
+      "package": "syncthing",
+      "category": "Archives and backup",
+      "description": "Keep selected folders in sync across personal devices."
+    },
+    {
+      "name": "Timeshift",
+      "package": "timeshift",
+      "category": "Archives and backup",
+      "description": "Create system snapshots before maintenance."
+    },
+    {
+      "name": "Unison",
+      "package": "unison",
+      "category": "Archives and backup",
+      "description": "Synchronize changes in both directions between folders."
+    },
+    {
+      "name": "XZ Utils",
+      "package": "xz",
+      "category": "Archives and backup",
+      "description": "Compress archives when storage space matters."
+    },
+    {
+      "name": "Zip",
+      "package": "zip",
+      "category": "Archives and backup",
+      "description": "Create portable ZIP archives for sharing files."
+    },
+    {
+      "name": "Zstandard",
+      "package": "zstd",
+      "category": "Archives and backup",
+      "description": "Compress large files quickly for local storage."
+    },
+    {
+      "name": "darktable",
+      "package": "darktable",
+      "category": "Photos and graphics",
+      "description": "Develop raw photos with nondestructive edits."
+    },
+    {
+      "name": "digiKam",
+      "package": "digikam",
+      "category": "Photos and graphics",
+      "description": "Tag and sort large photo libraries."
+    },
+    {
+      "name": "FontForge",
+      "package": "fontforge",
+      "category": "Photos and graphics",
+      "description": "Draw glyphs and edit typefaces."
+    },
+    {
+      "name": "GIMP",
+      "package": "gimp",
+      "category": "Photos and graphics",
+      "description": "Retouch photos with masks and layers."
+    },
+    {
+      "name": "GraphicsMagick",
+      "package": "graphicsmagick",
+      "category": "Photos and graphics",
+      "description": "Compose contact sheets from image collections."
+    },
+    {
+      "name": "Gwenview",
+      "package": "gwenview",
+      "category": "Photos and graphics",
+      "description": "View photos and make quick rotations or crops."
+    },
+    {
+      "name": "Hugin",
+      "package": "hugin",
+      "category": "Photos and graphics",
+      "description": "Stitch overlapping photos into panoramas."
+    },
+    {
+      "name": "ImageMagick",
+      "package": "imagemagick",
+      "category": "Photos and graphics",
+      "description": "Resize and convert images in batches."
+    },
+    {
+      "name": "Inkscape",
+      "package": "inkscape",
+      "category": "Photos and graphics",
+      "description": "Draw logos and edit SVG paths."
+    },
+    {
+      "name": "KolourPaint",
+      "package": "kolourpaint",
+      "category": "Photos and graphics",
+      "description": "Sketch and crop bitmap images with basic tools."
+    },
+    {
+      "name": "Krita",
+      "package": "krita",
+      "category": "Photos and graphics",
+      "description": "Paint illustrations with customizable digital brushes."
+    },
+    {
+      "name": "OptiPNG",
+      "package": "optipng",
+      "category": "Photos and graphics",
+      "description": "Reduce PNG file sizes without losing detail."
+    },
+    {
+      "name": "PhotoFlare",
+      "package": "photoflare",
+      "category": "Photos and graphics",
+      "description": "Apply filters and touch up snapshots."
+    },
+    {
+      "name": "pngquant",
+      "package": "pngquant",
+      "category": "Photos and graphics",
+      "description": "Optimize PNG palettes for smaller web images."
+    },
+    {
+      "name": "RawTherapee",
+      "package": "rawtherapee",
+      "category": "Photos and graphics",
+      "description": "Fine-tune color and noise reduction in raw photos."
+    },
+    {
+      "name": "Ardour",
+      "package": "ardour",
+      "category": "Audio and music",
+      "description": "Mix multitrack sessions and automate effects."
+    },
+    {
+      "name": "Audacious",
+      "package": "audacious",
+      "category": "Audio and music",
+      "description": "Play local music in a compact audio player."
+    },
+    {
+      "name": "Audacity",
+      "package": "audacity",
+      "category": "Audio and music",
+      "description": "Record audio and edit multiple tracks."
+    },
+    {
+      "name": "EasyEffects",
+      "package": "easyeffects",
+      "category": "Audio and music",
+      "description": "Apply equalization and noise reduction to PipeWire audio."
+    },
+    {
+      "name": "Elisa",
+      "package": "elisa",
+      "category": "Audio and music",
+      "description": "Browse albums and queue tracks on KDE."
+    },
+    {
+      "name": "Hydrogen",
+      "package": "hydrogen",
+      "category": "Audio and music",
+      "description": "Program drum patterns and arrange rhythm tracks."
+    },
+    {
+      "name": "Kasts",
+      "package": "kasts",
+      "category": "Audio and music",
+      "description": "Follow podcasts and download episodes for offline listening."
+    },
+    {
+      "name": "Kid3",
+      "package": "kid3",
+      "category": "Audio and music",
+      "description": "Edit song titles, artists and album tags in batches."
+    },
+    {
+      "name": "LMMS",
+      "package": "lmms",
+      "category": "Audio and music",
+      "description": "Sequence instruments and beats in a piano roll."
+    },
+    {
+      "name": "MuseScore",
+      "package": "musescore",
+      "category": "Audio and music",
+      "description": "Write sheet music and print individual parts."
+    },
+    {
+      "name": "Music Player Daemon",
+      "package": "mpd",
+      "category": "Audio and music",
+      "description": "Manage a background music queue with a compatible client."
+    },
+    {
+      "name": "MusicBrainz Picard",
+      "package": "picard",
+      "category": "Audio and music",
+      "description": "Match recordings with releases to complete music tags."
+    },
+    {
+      "name": "PulseAudio Volume Control",
+      "package": "pavucontrol",
+      "category": "Audio and music",
+      "description": "Route application audio to different devices."
+    },
+    {
+      "name": "SoX",
+      "package": "sox",
+      "category": "Audio and music",
+      "description": "Trim, combine and convert audio from the terminal."
+    },
+    {
+      "name": "Strawberry",
+      "package": "strawberry",
+      "category": "Audio and music",
+      "description": "Organize a music library and manage playlists."
+    },
+    {
+      "name": "Blender",
+      "package": "blender",
+      "category": "Video and recording",
+      "description": "Model objects and render animated scenes in 3D."
+    },
+    {
+      "name": "FFmpeg",
+      "package": "ffmpeg",
+      "category": "Video and recording",
+      "description": "Transcode media and extract audio from videos."
+    },
+    {
+      "name": "Gifski",
+      "package": "gifski",
+      "category": "Video and recording",
+      "description": "Turn image sequences into animated GIFs."
+    },
+    {
+      "name": "HandBrake",
+      "package": "handbrake",
+      "category": "Video and recording",
+      "description": "Convert videos with presets for different devices."
+    },
+    {
+      "name": "Haruna",
+      "package": "haruna",
+      "category": "Video and recording",
+      "description": "Browse video folders and manage playback queues on KDE."
+    },
+    {
+      "name": "Kamoso",
+      "package": "kamoso",
+      "category": "Video and recording",
+      "description": "Record video and take pictures with a webcam."
+    },
+    {
+      "name": "Kdenlive",
+      "package": "kdenlive",
+      "category": "Video and recording",
+      "description": "Edit video timelines with transitions and titles."
+    },
+    {
+      "name": "Kooha",
+      "package": "kooha",
+      "category": "Video and recording",
+      "description": "Capture short desktop screencasts."
+    },
+    {
+      "name": "MediaInfo",
+      "package": "mediainfo-gui",
+      "category": "Video and recording",
+      "description": "Read media formats, bitrates and track details."
+    },
+    {
+      "name": "MKVToolNix",
+      "package": "mkvtoolnix-gui",
+      "category": "Video and recording",
+      "description": "Combine video, audio and subtitles in MKV files."
+    },
+    {
+      "name": "mpv",
+      "package": "mpv",
+      "category": "Video and recording",
+      "description": "Watch videos with precise keyboard playback controls."
+    },
+    {
+      "name": "OBS Studio",
+      "package": "obs-studio",
+      "category": "Video and recording",
+      "description": "Record screens and mix live video sources."
+    },
+    {
+      "name": "Shotcut",
+      "package": "shotcut",
+      "category": "Video and recording",
+      "description": "Cut clips and apply video filters."
+    },
+    {
+      "name": "Subtitle Composer",
+      "package": "subtitlecomposer",
+      "category": "Video and recording",
+      "description": "Create subtitles and synchronize them with speech."
+    },
+    {
+      "name": "VLC",
+      "package": "vlc",
+      "category": "Video and recording",
+      "description": "Play movies, playlists and local media streams."
+    },
+    {
+      "name": "Chinese input for Fcitx",
+      "package": "fcitx5-chinese-addons",
+      "category": "Languages and fonts",
+      "description": "Type Chinese characters with Pinyin."
+    },
+    {
+      "name": "Crow Translate",
+      "package": "crow-translate",
+      "category": "Languages and fonts",
+      "description": "Translate selected text and listen to pronunciations."
+    },
+    {
+      "name": "Fcitx 5",
+      "package": "fcitx5",
+      "category": "Languages and fonts",
+      "description": "Switch between input methods for multilingual typing."
+    },
+    {
+      "name": "Font Manager",
+      "package": "font-manager",
+      "category": "Languages and fonts",
+      "description": "Preview, organize and enable local typefaces."
+    },
+    {
+      "name": "Hangul for Fcitx",
+      "package": "fcitx5-hangul",
+      "category": "Languages and fonts",
+      "description": "Compose Korean syllables on a keyboard."
+    },
+    {
+      "name": "Hunspell",
+      "package": "hunspell",
+      "category": "Languages and fonts",
+      "description": "Check spelling with installed dictionaries."
+    },
+    {
+      "name": "JetBrains Mono",
+      "package": "ttf-jetbrains-mono",
+      "category": "Languages and fonts",
+      "description": "Read source code in a monospaced typeface with ligatures."
+    },
+    {
+      "name": "Liberation Fonts",
+      "package": "ttf-liberation",
+      "category": "Languages and fonts",
+      "description": "Preserve layouts in common office documents."
+    },
+    {
+      "name": "Lokalize",
+      "package": "lokalize",
+      "category": "Languages and fonts",
+      "description": "Translate applications with translation memory and glossaries."
+    },
+    {
+      "name": "Mozc for Fcitx",
+      "package": "fcitx5-mozc",
+      "category": "Languages and fonts",
+      "description": "Convert phonetic input into Japanese text."
+    },
+    {
+      "name": "Noto CJK",
+      "package": "noto-fonts-cjk",
+      "category": "Languages and fonts",
+      "description": "Read Chinese, Japanese and Korean documents and websites."
+    },
+    {
+      "name": "Noto Color Emoji",
+      "package": "noto-fonts-emoji",
+      "category": "Languages and fonts",
+      "description": "Display color emoji in compatible apps."
+    },
+    {
+      "name": "Noto Fonts",
+      "package": "noto-fonts",
+      "category": "Languages and fonts",
+      "description": "Display text in a wide range of writing systems."
+    },
+    {
+      "name": "Poedit",
+      "package": "poedit",
+      "category": "Languages and fonts",
+      "description": "Review and update gettext translation files."
+    },
+    {
+      "name": "Scheherazade New",
+      "package": "ttf-scheherazade-new",
+      "category": "Languages and fonts",
+      "description": "Set Persian and Arabic text in a traditional typeface."
+    },
+    {
+      "name": "Anki",
+      "package": "anki",
+      "category": "Learning and accessibility",
+      "description": "Review spaced repetition flashcards."
+    },
+    {
+      "name": "Artikulate",
+      "package": "artikulate",
+      "category": "Learning and accessibility",
+      "description": "Compare your pronunciation with recorded examples."
+    },
+    {
+      "name": "eSpeak NG",
+      "package": "espeak-ng",
+      "category": "Learning and accessibility",
+      "description": "Read text aloud from the command line."
+    },
+    {
+      "name": "GCompris",
+      "package": "gcompris-qt",
+      "category": "Learning and accessibility",
+      "description": "Explore reading, numbers and logic through activities."
+    },
+    {
+      "name": "KBruch",
+      "package": "kbruch",
+      "category": "Learning and accessibility",
+      "description": "Practice fractions with interactive exercises."
+    },
+    {
+      "name": "Kiten",
+      "package": "kiten",
+      "category": "Learning and accessibility",
+      "description": "Look up Japanese words and kanji."
+    },
+    {
+      "name": "KMag",
+      "package": "kmag",
+      "category": "Learning and accessibility",
+      "description": "Magnify a region of the desktop."
+    },
+    {
+      "name": "KMouseTool",
+      "package": "kmousetool",
+      "category": "Learning and accessibility",
+      "description": "Click automatically after the pointer pauses."
+    },
+    {
+      "name": "KMouth",
+      "package": "kmouth",
+      "category": "Learning and accessibility",
+      "description": "Speak typed phrases with a speech synthesizer."
+    },
+    {
+      "name": "KTouch",
+      "package": "ktouch",
+      "category": "Learning and accessibility",
+      "description": "Practice touch typing with lessons for keyboard layouts."
+    },
+    {
+      "name": "KTurtle",
+      "package": "kturtle",
+      "category": "Learning and accessibility",
+      "description": "Learn programming by drawing with turtle commands."
+    },
+    {
+      "name": "Minuet",
+      "package": "minuet",
+      "category": "Learning and accessibility",
+      "description": "Train your ear to recognize intervals and chords."
+    },
+    {
+      "name": "OpenBoard",
+      "package": "openboard",
+      "category": "Learning and accessibility",
+      "description": "Present lessons on an interactive whiteboard."
+    },
+    {
+      "name": "Orca",
+      "package": "orca",
+      "category": "Learning and accessibility",
+      "description": "Read desktop controls using speech or braille."
+    },
+    {
+      "name": "Parley",
+      "package": "parley",
+      "category": "Learning and accessibility",
+      "description": "Practice vocabulary in several languages."
+    },
+    {
+      "name": "Cantor",
+      "package": "cantor",
+      "category": "Math and data",
+      "description": "Combine calculations and explanations in worksheets."
+    },
+    {
+      "name": "GeoGebra",
+      "package": "geogebra",
+      "category": "Math and data",
+      "description": "Explore geometry and algebra with movable objects."
+    },
+    {
+      "name": "GNU bc",
+      "package": "bc",
+      "category": "Math and data",
+      "description": "Evaluate decimal expressions at a chosen precision."
+    },
+    {
+      "name": "GNU Octave",
+      "package": "octave",
+      "category": "Math and data",
+      "description": "Perform numerical calculations on matrices."
+    },
+    {
+      "name": "Gnuplot",
+      "package": "gnuplot",
+      "category": "Math and data",
+      "description": "Generate plots from data files and scripts."
+    },
+    {
+      "name": "Graphs",
+      "package": "graphs",
+      "category": "Math and data",
+      "description": "Fit curves and plot tabular data on the desktop."
+    },
+    {
+      "name": "Julia",
+      "package": "julia",
+      "category": "Math and data",
+      "description": "Develop numerical programs in an interactive language."
+    },
+    {
+      "name": "KmPlot",
+      "package": "kmplot",
+      "category": "Math and data",
+      "description": "Plot functions and examine derivatives."
+    },
+    {
+      "name": "LabPlot",
+      "package": "labplot",
+      "category": "Math and data",
+      "description": "Analyze measurements and prepare publication figures."
+    },
+    {
+      "name": "Maxima",
+      "package": "maxima",
+      "category": "Math and data",
+      "description": "Simplify symbolic expressions and solve equations."
+    },
+    {
+      "name": "ParaView",
+      "package": "paraview",
+      "category": "Math and data",
+      "description": "Explore large scientific datasets in 3D."
+    },
+    {
+      "name": "Qalculate!",
+      "package": "qalculate-qt",
+      "category": "Math and data",
+      "description": "Calculate with physical units and convert measurements."
+    },
+    {
+      "name": "R",
+      "package": "r",
+      "category": "Math and data",
+      "description": "Fit statistical models and visualize datasets."
+    },
+    {
+      "name": "SageMath",
+      "package": "sagemath",
+      "category": "Math and data",
+      "description": "Explore mathematical examples in interactive notebooks."
+    },
+    {
+      "name": "SpeedCrunch",
+      "package": "speedcrunch",
+      "category": "Math and data",
+      "description": "Work through calculations with a searchable history."
+    },
+    {
+      "name": "Asymptote",
+      "package": "asymptote",
+      "category": "Design and engineering",
+      "description": "Draw precise vector figures with mathematical scripts."
+    },
+    {
+      "name": "draw.io",
+      "package": "drawio-desktop",
+      "category": "Design and engineering",
+      "description": "Sketch flowcharts and architecture diagrams offline."
+    },
+    {
+      "name": "FreeCAD",
+      "package": "freecad",
+      "category": "Design and engineering",
+      "description": "Design parametric parts and assemblies."
+    },
+    {
+      "name": "Glaxnimate",
+      "package": "glaxnimate",
+      "category": "Design and engineering",
+      "description": "Animate vector graphics and export Lottie files."
+    },
+    {
+      "name": "Graphviz",
+      "package": "graphviz",
+      "category": "Design and engineering",
+      "description": "Arrange connected nodes into diagrams from DOT files."
+    },
+    {
+      "name": "KiCad",
+      "package": "kicad",
+      "category": "Design and engineering",
+      "description": "Draw circuit schematics and lay out printed boards."
+    },
+    {
+      "name": "LeoCAD",
+      "package": "leocad",
+      "category": "Design and engineering",
+      "description": "Build virtual models from interlocking bricks."
+    },
+    {
+      "name": "LibreCAD",
+      "package": "librecad",
+      "category": "Design and engineering",
+      "description": "Draft dimensioned technical plans in two dimensions."
+    },
+    {
+      "name": "ngspice",
+      "package": "ngspice",
+      "category": "Design and engineering",
+      "description": "Simulate electronic circuits and plot signals."
+    },
+    {
+      "name": "OpenSCAD",
+      "package": "openscad",
+      "category": "Design and engineering",
+      "description": "Describe solid models with reusable scripts."
+    },
+    {
+      "name": "Pencil2D",
+      "package": "pencil2d",
+      "category": "Design and engineering",
+      "description": "Draw frame-by-frame animation on a timeline."
+    },
+    {
+      "name": "PlantUML",
+      "package": "plantuml",
+      "category": "Design and engineering",
+      "description": "Generate sequence and class diagrams from text."
+    },
+    {
+      "name": "PrusaSlicer",
+      "package": "prusa-slicer",
+      "category": "Design and engineering",
+      "description": "Prepare 3D models for printing."
+    },
+    {
+      "name": "Sweet Home 3D",
+      "package": "sweethome3d",
+      "category": "Design and engineering",
+      "description": "Plan room layouts and preview furniture in 3D."
+    },
+    {
+      "name": "Umbrello",
+      "package": "umbrello",
+      "category": "Design and engineering",
+      "description": "Model software with graphical UML diagrams."
+    },
+    {
+      "name": "Astroterm",
+      "package": "astroterm",
+      "category": "Travel and science",
+      "description": "Show an animated star chart in a terminal."
+    },
+    {
+      "name": "Generic Mapping Tools",
+      "package": "gmt",
+      "category": "Travel and science",
+      "description": "Script cartographic plots from geospatial data."
+    },
+    {
+      "name": "GNOME Maps",
+      "package": "gnome-maps",
+      "category": "Travel and science",
+      "description": "Look up addresses and plan routes."
+    },
+    {
+      "name": "GPSBabel",
+      "package": "gpsbabel",
+      "category": "Travel and science",
+      "description": "Convert GPS waypoints and routes between file formats."
+    },
+    {
+      "name": "GpsPrune",
+      "package": "gpsprune",
+      "category": "Travel and science",
+      "description": "Trim GPS tracks and correct misplaced points."
+    },
+    {
+      "name": "GPXSee",
+      "package": "gpxsee",
+      "category": "Travel and science",
+      "description": "Chart speed and elevation along recorded routes."
+    },
+    {
+      "name": "JOSM",
+      "package": "josm",
+      "category": "Travel and science",
+      "description": "Edit OpenStreetMap features and review map changes."
+    },
+    {
+      "name": "Kalzium",
+      "package": "kalzium",
+      "category": "Travel and science",
+      "description": "Explore elements on an interactive periodic table."
+    },
+    {
+      "name": "KGeography",
+      "package": "kgeography",
+      "category": "Travel and science",
+      "description": "Practice locating countries and capitals."
+    },
+    {
+      "name": "KStars",
+      "package": "kstars",
+      "category": "Travel and science",
+      "description": "Plan observing sessions and identify celestial objects."
+    },
+    {
+      "name": "Marble",
+      "package": "marble",
+      "category": "Travel and science",
+      "description": "Explore Earth on a virtual globe."
+    },
+    {
+      "name": "QGIS",
+      "package": "qgis",
+      "category": "Travel and science",
+      "description": "Analyze geographic layers and create printable maps."
+    },
+    {
+      "name": "QMapShack",
+      "package": "qmapshack",
+      "category": "Travel and science",
+      "description": "Prepare outdoor routes and organize GPS tracks."
+    },
+    {
+      "name": "Stellarium",
+      "package": "stellarium",
+      "category": "Travel and science",
+      "description": "View the night sky from a chosen place and time."
+    },
+    {
+      "name": "Step",
+      "package": "step",
+      "category": "Travel and science",
+      "description": "Model forces and motion in a physics simulation."
+    },
+    {
+      "name": "Code - OSS",
+      "package": "code",
+      "category": "Editors and IDEs",
+      "description": "Write and debug projects with an extensible editor."
+    },
+    {
+      "name": "Geany",
+      "package": "geany",
+      "category": "Editors and IDEs",
+      "description": "Compile small programs from a lightweight editor."
+    },
+    {
+      "name": "GNOME Builder",
+      "package": "gnome-builder",
+      "category": "Editors and IDEs",
+      "description": "Develop and preview GNOME applications."
+    },
+    {
+      "name": "GNU Emacs",
+      "package": "emacs",
+      "category": "Editors and IDEs",
+      "description": "Customize an editing environment with Emacs Lisp."
+    },
+    {
+      "name": "GNU nano",
+      "package": "nano",
+      "category": "Editors and IDEs",
+      "description": "Make simple terminal edits with visible shortcut hints."
+    },
+    {
+      "name": "Godot",
+      "package": "godot",
+      "category": "Editors and IDEs",
+      "description": "Build interactive 2D and 3D games."
+    },
+    {
+      "name": "Helix",
+      "package": "helix",
+      "category": "Editors and IDEs",
+      "description": "Select and transform code using syntax-aware movements."
+    },
+    {
+      "name": "IPython",
+      "package": "ipython",
+      "category": "Editors and IDEs",
+      "description": "Explore Python objects in an interactive shell."
+    },
+    {
+      "name": "JupyterLab",
+      "package": "jupyterlab",
+      "category": "Editors and IDEs",
+      "description": "Combine executable code, charts and notes in a notebook."
+    },
+    {
+      "name": "Kate",
+      "package": "kate",
+      "category": "Editors and IDEs",
+      "description": "Edit multiple files with split views and project search."
+    },
+    {
+      "name": "KDevelop",
+      "package": "kdevelop",
+      "category": "Editors and IDEs",
+      "description": "Navigate declarations and build C++ projects on KDE."
+    },
+    {
+      "name": "Micro",
+      "package": "micro",
+      "category": "Editors and IDEs",
+      "description": "Edit text in a terminal with mouse and clipboard support."
+    },
+    {
+      "name": "Neovim",
+      "package": "neovim",
+      "category": "Editors and IDEs",
+      "description": "Edit code with modal commands and Lua configuration."
+    },
+    {
+      "name": "Qt Creator",
+      "package": "qtcreator",
+      "category": "Editors and IDEs",
+      "description": "Design and debug Qt applications."
+    },
+    {
+      "name": "Zed",
+      "package": "zed",
+      "category": "Editors and IDEs",
+      "description": "Edit projects with a GPU-accelerated interface."
+    },
+    {
+      "name": ".NET SDK",
+      "package": "dotnet-sdk",
+      "category": "Programming languages",
+      "description": "Create, build and test C# projects."
+    },
+    {
+      "name": "Clang",
+      "package": "clang",
+      "category": "Programming languages",
+      "description": "Compile C-family projects using LLVM diagnostics."
+    },
+    {
+      "name": "Dart",
+      "package": "dart",
+      "category": "Programming languages",
+      "description": "Run Dart programs and compile them for the web."
+    },
+    {
+      "name": "GCC",
+      "package": "gcc",
+      "category": "Programming languages",
+      "description": "Compile C and C++ applications with GNU compilers."
+    },
+    {
+      "name": "Go",
+      "package": "go",
+      "category": "Programming languages",
+      "description": "Build Go applications and manage their modules."
+    },
+    {
+      "name": "Kotlin",
+      "package": "kotlin",
+      "category": "Programming languages",
+      "description": "Compile Kotlin source for the Java virtual machine."
+    },
+    {
+      "name": "Lua",
+      "package": "lua",
+      "category": "Programming languages",
+      "description": "Prototype programs in a compact scripting language."
+    },
+    {
+      "name": "Node.js",
+      "package": "nodejs",
+      "category": "Programming languages",
+      "description": "Run JavaScript programs outside the browser."
+    },
+    {
+      "name": "OpenJDK",
+      "package": "jdk-openjdk",
+      "category": "Programming languages",
+      "description": "Compile and run Java applications."
+    },
+    {
+      "name": "Perl",
+      "package": "perl",
+      "category": "Programming languages",
+      "description": "Automate text processing and report generation."
+    },
+    {
+      "name": "PHP",
+      "package": "php",
+      "category": "Programming languages",
+      "description": "Develop dynamic websites and run PHP scripts."
+    },
+    {
+      "name": "Python",
+      "package": "python",
+      "category": "Programming languages",
+      "description": "Write automation scripts and run Python applications."
+    },
+    {
+      "name": "Ruby",
+      "package": "ruby",
+      "category": "Programming languages",
+      "description": "Run Ruby scripts and web applications."
+    },
+    {
+      "name": "Rust",
+      "package": "rust",
+      "category": "Programming languages",
+      "description": "Compile Rust programs and build projects with Cargo."
+    },
+    {
+      "name": "Zig",
+      "package": "zig",
+      "category": "Programming languages",
+      "description": "Compile Zig programs for multiple targets."
+    },
+    {
+      "name": "ccache",
+      "package": "ccache",
+      "category": "Build and version control",
+      "description": "Reuse compilation results when rebuilding C and C++ code."
+    },
+    {
+      "name": "CMake",
+      "package": "cmake",
+      "category": "Build and version control",
+      "description": "Configure projects and generate platform-specific build files."
+    },
+    {
+      "name": "Git",
+      "package": "git",
+      "category": "Build and version control",
+      "description": "Track source changes and merge branches."
+    },
+    {
+      "name": "GNU Make",
+      "package": "make",
+      "category": "Build and version control",
+      "description": "Automate builds with file dependencies and recipes."
+    },
+    {
+      "name": "Gradle",
+      "package": "gradle",
+      "category": "Build and version control",
+      "description": "Automate builds for JVM and Android projects."
+    },
+    {
+      "name": "hyperfine",
+      "package": "hyperfine",
+      "category": "Build and version control",
+      "description": "Compare command runtimes over repeated trials."
+    },
+    {
+      "name": "Lazygit",
+      "package": "lazygit",
+      "category": "Build and version control",
+      "description": "Stage changes and review commits in a terminal interface."
+    },
+    {
+      "name": "Meld",
+      "package": "meld",
+      "category": "Build and version control",
+      "description": "Compare directory trees and resolve merge conflicts visually."
+    },
+    {
+      "name": "Meson",
+      "package": "meson",
+      "category": "Build and version control",
+      "description": "Configure builds and run project test suites."
+    },
+    {
+      "name": "Ninja",
+      "package": "ninja",
+      "category": "Build and version control",
+      "description": "Run incremental builds from generated instructions."
+    },
+    {
+      "name": "npm",
+      "package": "npm",
+      "category": "Build and version control",
+      "description": "Manage JavaScript dependencies and run project tasks."
+    },
+    {
+      "name": "Podman",
+      "package": "podman",
+      "category": "Build and version control",
+      "description": "Build and run application containers locally."
+    },
+    {
+      "name": "Ruff",
+      "package": "ruff",
+      "category": "Build and version control",
+      "description": "Lint and format Python source code."
+    },
+    {
+      "name": "ShellCheck",
+      "package": "shellcheck",
+      "category": "Build and version control",
+      "description": "Find common mistakes in shell scripts."
+    },
+    {
+      "name": "uv",
+      "package": "uv",
+      "category": "Build and version control",
+      "description": "Create Python environments and lock project dependencies."
+    },
+    {
+      "name": "btop",
+      "package": "btop",
+      "category": "Terminal and monitoring",
+      "description": "Monitor CPU, memory and disks in a terminal dashboard."
+    },
+    {
+      "name": "duf",
+      "package": "duf",
+      "category": "Terminal and monitoring",
+      "description": "Summarize free space on mounted filesystems."
+    },
+    {
+      "name": "fish",
+      "package": "fish",
+      "category": "Terminal and monitoring",
+      "description": "Use command suggestions and interactive shell completions."
+    },
+    {
+      "name": "htop",
+      "package": "htop",
+      "category": "Terminal and monitoring",
+      "description": "Sort processes and inspect their resource usage."
+    },
+    {
+      "name": "kitty",
+      "package": "kitty",
+      "category": "Terminal and monitoring",
+      "description": "View text and images in a GPU-accelerated terminal."
+    },
+    {
+      "name": "Konsole",
+      "package": "konsole",
+      "category": "Terminal and monitoring",
+      "description": "Open terminal sessions in tabs and split panes."
+    },
+    {
+      "name": "lm-sensors",
+      "package": "lm_sensors",
+      "category": "Terminal and monitoring",
+      "description": "Read hardware temperatures and fan speeds."
+    },
+    {
+      "name": "ncdu",
+      "package": "ncdu",
+      "category": "Terminal and monitoring",
+      "description": "Explore disk usage interactively by directory."
+    },
+    {
+      "name": "Nushell",
+      "package": "nushell",
+      "category": "Terminal and monitoring",
+      "description": "Filter and transform structured tables in shell pipelines."
+    },
+    {
+      "name": "NVTOP",
+      "package": "nvtop",
+      "category": "Terminal and monitoring",
+      "description": "Monitor GPU utilization and graphics memory."
+    },
+    {
+      "name": "PowerTOP",
+      "package": "powertop",
+      "category": "Terminal and monitoring",
+      "description": "Compare power use and device wakeups."
+    },
+    {
+      "name": "Tealdeer",
+      "package": "tealdeer",
+      "category": "Terminal and monitoring",
+      "description": "Look up concise command examples from tldr pages."
+    },
+    {
+      "name": "tmux",
+      "package": "tmux",
+      "category": "Terminal and monitoring",
+      "description": "Detach and reconnect to named terminal sessions."
+    },
+    {
+      "name": "zoxide",
+      "package": "zoxide",
+      "category": "Terminal and monitoring",
+      "description": "Jump to frequently used folders by partial name."
+    },
+    {
+      "name": "Zsh",
+      "package": "zsh",
+      "category": "Terminal and monitoring",
+      "description": "Customize shell prompts, completion and file matching."
+    },
+    {
+      "name": "csvkit",
+      "package": "csvkit",
+      "category": "Databases and data formats",
+      "description": "Convert tabular files and query CSV columns."
+    },
+    {
+      "name": "DB Browser for SQLite",
+      "package": "sqlitebrowser",
+      "category": "Databases and data formats",
+      "description": "Edit SQLite tables and run queries visually."
+    },
+    {
+      "name": "DBeaver",
+      "package": "dbeaver",
+      "category": "Databases and data formats",
+      "description": "Browse schemas and edit data across database engines."
+    },
+    {
+      "name": "DuckDB",
+      "package": "duckdb",
+      "category": "Databases and data formats",
+      "description": "Query local CSV and Parquet files with SQL."
+    },
+    {
+      "name": "GNU Awk",
+      "package": "gawk",
+      "category": "Databases and data formats",
+      "description": "Process text records using field-based rules."
+    },
+    {
+      "name": "htmlq",
+      "package": "htmlq",
+      "category": "Databases and data formats",
+      "description": "Extract elements from HTML documents with CSS selectors."
+    },
+    {
+      "name": "jq",
+      "package": "jq",
+      "category": "Databases and data formats",
+      "description": "Select and restructure JSON data in scripts."
+    },
+    {
+      "name": "MariaDB",
+      "package": "mariadb",
+      "category": "Databases and data formats",
+      "description": "Run a local MySQL-compatible database."
+    },
+    {
+      "name": "Miller",
+      "package": "miller",
+      "category": "Databases and data formats",
+      "description": "Reformat and aggregate streams of records."
+    },
+    {
+      "name": "pgcli",
+      "package": "pgcli",
+      "category": "Databases and data formats",
+      "description": "Write PostgreSQL queries with interactive completion."
+    },
+    {
+      "name": "PostgreSQL",
+      "package": "postgresql",
+      "category": "Databases and data formats",
+      "description": "Develop applications against a relational database server."
+    },
+    {
+      "name": "SQLite",
+      "package": "sqlite",
+      "category": "Databases and data formats",
+      "description": "Query a local database file from the command line."
+    },
+    {
+      "name": "VisiData",
+      "package": "visidata",
+      "category": "Databases and data formats",
+      "description": "Sort, filter and pivot datasets in a terminal."
+    },
+    {
+      "name": "XMLStarlet",
+      "package": "xmlstarlet",
+      "category": "Databases and data formats",
+      "description": "Select XML elements using XPath expressions."
+    },
+    {
+      "name": "yq",
+      "package": "yq",
+      "category": "Databases and data formats",
+      "description": "Read and transform YAML documents from the shell."
+    }
+  ]
+}

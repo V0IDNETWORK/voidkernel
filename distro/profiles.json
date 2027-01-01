@@ -1,4 +1,6 @@
 {
+  "hardware": ["linux-firmware","intel-ucode","amd-ucode","power-profiles-daemon","pciutils","usbutils","smartmontools"],
+  "gnome": ["gnome-shell","gdm","gnome-session","gnome-control-center","nautilus","gnome-text-editor","gnome-system-monitor","gnome-console","xdg-desktop-portal-gnome","gnome-keyring","gnome-settings-daemon","gnome-tweaks","telegram-desktop","tor","torsocks","torbrowser-launcher","iw","bluez","bluez-utils","fwupd"],
   "desktop": [
     "linux-lts",
     "mkinitcpio",

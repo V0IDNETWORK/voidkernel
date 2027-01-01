@@ -5,7 +5,7 @@ import QtQuick.Layouts
 ApplicationWindow {
     id: root
     visible: true
-    width: 1180; height: 760
+        width: Math.min(1180, Screen.desktopAvailableWidth); height: Math.min(720, Screen.desktopAvailableHeight - 48)
     minimumWidth: 760; minimumHeight: 540
     title: "VOID GLASS — ENTER THE UNKNOWN"
     color: "transparent"
@@ -36,7 +36,7 @@ ApplicationWindow {
         anchors.fill: parent; anchors.margins: 24; spacing: 28
         ColumnLayout {
             Layout.preferredWidth: root.width < 950 ? 170 : 210; Layout.fillHeight: true; spacing: 12
-            Image { source: "void.jpg"; Layout.preferredWidth: 130; Layout.preferredHeight: 130; fillMode: Image.PreserveAspectFit; Layout.alignment: Qt.AlignHCenter }
+                Image { source: "void.jpg"; visible: root.height >= 690; Layout.preferredWidth: 84; Layout.preferredHeight: 84; fillMode: Image.PreserveAspectFit; Layout.alignment: Qt.AlignHCenter }
             Text { text: "V O I D"; color: root.ink; font.pixelSize: 30; font.letterSpacing: 6 }
             Text { text: "ENTER THE UNKNOWN"; color: root.accent; font.pixelSize: 10; font.letterSpacing: 2 }
             Item { height: 20; Layout.fillWidth: true }
@@ -44,7 +44,7 @@ ApplicationWindow {
                 model: root.titles
                 delegate: Rectangle {
                     required property int index; required property string modelData
-                    Layout.fillWidth: true; height: 46; radius: 8
+                        Layout.fillWidth: true; height: root.height < 620 ? 36 : 44; radius: 8
                     color: root.page === index ? Qt.alpha(root.accent, .15) : mouse.containsMouse ? Qt.alpha(root.accent,.07) : "transparent"
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
@@ -93,7 +93,7 @@ ApplicationWindow {
                         ColumnLayout { Text { text: "PROCESSES"; color: root.muted; font.pixelSize: 11 }
                             Text { text: Void.state.processes || ""; color: root.ink; font.pixelSize: 34 } }
                     }
-                    Canvas { id: graph; Layout.fillWidth: true; Layout.preferredHeight: 130
+                    Canvas { id: graph; Layout.fillWidth: true; Layout.preferredHeight: root.height<640 ? 64 : 130
                         Connections { target: Void; function onChanged() { graph.requestPaint() } }
                         onPaint: {
                             let c=getContext("2d"); c.clearRect(0,0,width,height)
@@ -110,6 +110,7 @@ ApplicationWindow {
                     }
                     Item { Layout.fillHeight: true }
                     Flow { Layout.fillWidth: true; spacing: 10
+                        Button { text: "Software Center"; onClicked: Void.launch("center") }
                         Button { text: "Terminal"; onClicked: Void.launch("terminal") }
                         Button { text: "Files"; onClicked: Void.launch("files") }
                         Button { text: "Firefox"; onClicked: Void.launch("firefox") }

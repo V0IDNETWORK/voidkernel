@@ -13,6 +13,7 @@ import shlex
 import shutil
 import socket
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -24,8 +25,24 @@ PROJECT = Path(__file__).resolve().parents[1]
 def iso_digest(path):
     with path.open('rb') as stream:
         digest = hashlib.file_digest(stream, 'sha256', _bufsize=65536).hexdigest()
-        os.posix_fadvise(stream.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+        if hasattr(os, 'POSIX_FADV_DONTNEED'):
+            os.posix_fadvise(stream.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
     return digest
+
+
+def copy_media(source, destination):
+    checksum = hashlib.sha256()
+    with source.open('rb') as incoming, destination.open('xb') as outgoing:
+        while block := incoming.read(8*1024*1024):
+            checksum.update(block)
+            outgoing.write(block)
+        outgoing.flush()
+        os.fsync(outgoing.fileno())
+    actual = checksum.hexdigest()
+    if iso_digest(destination) != actual:
+        raise RuntimeError('Linux media copy failed checksum verification')
+    destination.chmod(0o444)
+    return actual
 
 
 class Guest:
@@ -163,11 +180,14 @@ class Guest:
         code, _ = self.command_run('systemctl is-active display-manager')
         if code:
             raise RuntimeError('display manager not active')
+        code, _ = self.command_run('test "$(cat /etc/void-desktop 2>/dev/null)" = gnome')
+        gnome = code == 0
+        greeter = 'pgrep -G gdm -x gnome-shell >/dev/null' if gnome else 'pgrep -u sddm -f "^(/usr/bin/)?sddm-greeter" >/dev/null'
         # A serial login can finish long before SDDM presents its first frame.
         from PIL import Image
         deadline = time.monotonic()+150
         while time.monotonic() < deadline:
-            code, _ = self.command_run('pgrep -u sddm -f "^(/usr/bin/)?sddm-greeter" >/dev/null')
+            code, _ = self.command_run(greeter)
             if not code:
                 self.screenshot('login-screen.png')
                 with Image.open(self.output/'login-screen.png') as frame:
@@ -177,7 +197,11 @@ class Guest:
                         break
             time.sleep(2)
         else:
-            raise RuntimeError('no rendered SDDM greeter, graphical credentials withheld')
+            raise RuntimeError('no rendered display-manager greeter, graphical credentials withheld')
+        if gnome:
+            self.qmp_request('send-key', dict(keys=[dict(type='qcode', data='ret')], **{'hold-time': 60}))
+            time.sleep(2)
+            self.screenshot('password-screen.png')
         for letter in password+'\n':
             shifted = letter.isupper() or letter == '_'
             key = 'ret' if letter == '\n' else 'minus' if letter in '-_' else letter.lower()
@@ -186,12 +210,12 @@ class Guest:
             time.sleep(.08)
         deadline = time.monotonic()+150
         while time.monotonic() < deadline:
-            code, _ = self.command_run('pgrep -u voidqa -x plasmashell >/dev/null')
+            code, _ = self.command_run('pgrep -u voidqa -x '+('gnome-shell' if gnome else 'plasmashell')+' >/dev/null')
             if not code:
                 return
             time.sleep(2)
         self.screenshot('login-failed.png')
-        raise RuntimeError('Plasma did not start after SDDM login')
+        raise RuntimeError('desktop did not start after graphical login')
 
     def reboot(self):
         self.send('systemctl reboot\n')
@@ -221,6 +245,7 @@ def main():
     parser.add_argument('--mode', choices=['baseline', 'install'], default='install')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--memory', type=int, default=2304)
+    parser.add_argument('--backing-path', type=Path)
     parser.add_argument('--resume-report', type=Path)
     parser.add_argument('--start-phase', choices=['installed','restore','recovered'], default='installed')
     args = parser.parse_args()
@@ -231,6 +256,16 @@ def main():
         parser.error('existing ISO and 2048..3072 MiB memory required')
     if not os.access('/dev/kvm', os.R_OK|os.W_OK):
         parser.error('KVM is required for these measured acceptance runs')
+    sys.path.insert(0, str(PROJECT/'distro'))
+    from build_space import is_windows_volume
+    if 'microsoft' in Path('/proc/sys/kernel/osrelease').read_text().lower():
+        if args.backing_path is None or not is_windows_volume(args.backing_path):
+            parser.error('WSL requires the verified physical Windows --backing-path')
+    capacity = [dict(path=str(path), available_bytes=shutil.disk_usage(path).free,
+                     required_bytes=22*1024**3+iso.stat().st_size)
+                for path in [Path('/var/tmp'), *([args.backing_path] if args.backing_path else [])]]
+    if any(entry['available_bytes'] < entry['required_bytes'] for entry in capacity):
+        parser.error('insufficient physical capacity for a 20 GiB disposable VM and safety margin')
     output.mkdir(parents=True)
     inherited = None
     if args.resume_report:
@@ -263,15 +298,22 @@ def main():
     seed = run_root/'qa-seed.iso'
     seed_root = run_root/'seed'
     seed_root.mkdir()
-    for name in ('acceptance_guest.py', 'firefox_acceptance.py'):
+    for name in ('acceptance_guest.py', 'firefox_acceptance.py', 'application_acceptance.py'):
         shutil.copyfile(PROJECT/'distro'/name, seed_root/name)
     subprocess.run(['xorriso', '-as', 'mkisofs', '-quiet', '-V', 'VOID_QA', '-o', str(seed), str(seed_root)],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    source_iso = iso
+    if is_windows_volume(iso.parent):
+        iso = run_root/'media.iso'
+        print('Copying and verifying ISO on Linux storage before VM I/O', flush=True)
+        checksum = copy_media(source_iso, iso)
+    else:
+        checksum = iso_digest(iso)
     report = dict(schema_version=2, recorded_utc=datetime.now(timezone.utc).isoformat(),
-        mode=args.mode, iso=str(iso), iso_sha256=iso_digest(iso),
+        mode=args.mode, iso=str(iso), source_iso=str(source_iso), iso_sha256=checksum,
         vm=dict(machine='q35', accelerator='kvm', vcpus=2, ram_mib=args.memory, gpu='virtio-gpu-pci',
                 network='QEMU user NAT; no inbound ports', disk='new task-owned 20 GiB qcow2'),
-        retained_virtual_disk=str(disk), phases=[], passed=False,
+        retained_virtual_disk=str(disk), phases=[], passed=False, capacity_preflight=capacity,
         limitations=['Linux Arch-derived track', 'physical hardware and Secure Boot not verified',
                      'screenshots require visual review; process checks alone do not prove GUI usability'])
     manifest = output/'report.json'
@@ -313,7 +355,7 @@ def main():
                 if not results:
                     raise RuntimeError('guest did not produce a completed result record; exit '+str(code))
                 record['guest'] = json.loads(results[-1])
-                for filename, payload in re.findall(r'VOID_QA:ARTIFACT (firefox-https[.]png) ([A-Za-z0-9+/=]+)', text):
+                for filename, payload in re.findall(r'VOID_QA:ARTIFACT (firefox-https[.]png|software-center[.]png|installer-disks[.]png) ([A-Za-z0-9+/=]+)', text):
                     if len(payload) > 12*1024*1024:
                         raise RuntimeError('oversized guest artifact')
                     pixels = base64.b64decode(payload, validate=True)

@@ -18,10 +18,18 @@ BOOT_ARGUMENTS = Path('/proc/cmdline')
 
 PACKAGE = re.compile(r'^[a-zA-Z0-9][a-zA-Z0-9@+_.:-]{0,127}$')
 SOURCES = {
-    'arch': dict(backend='pacman', domain='VOID Linux native root', trust='Arch keyring; mandatory package signatures'),
+    'arch': dict(backend='pacman', domain='VOID OS Arch-derived native root', trust='Arch keyring; mandatory package signatures'),
     'ubuntu': dict(backend='APT/DPKG', domain='isolated rootless container void-ubuntu', trust='independent Ubuntu archive keyring'),
     'kali': dict(backend='APT/DPKG', domain='isolated rootless container void-kali', trust='independent Kali archive keyring')
 }
+
+
+class TransactionCancelled(RuntimeError):
+    pass
+
+
+class TransactionUncertain(RuntimeError):
+    pass
 
 
 def checked_packages(values):
@@ -144,7 +152,7 @@ def unresolved_transactions(directory, source):
         try:
             record = json.loads(path.read_text())
             if not isinstance(record, dict) or record.get('source') not in SOURCES or record.get('state') not in {
-                    'started', 'interrupted', 'committed', 'failed', 'reconciled'}:
+                    'started', 'interrupted', 'committed', 'failed', 'reconciled', 'cancelled'}:
                 raise ValueError('invalid transaction journal')
         except (OSError, ValueError):
             # An unreadable/old truncated journal cannot establish a clean prior outcome.
@@ -191,7 +199,7 @@ def update_snapshot(name):
     return receipt
 
 
-def run_locked(state, source, action, packages):
+def run_locked(state, source, action, packages, executor=None):
     """Run inside locked_source after checking the target and signature policy."""
     plan = execute_plan(source, action, packages)
     identity = uuid.uuid4().hex
@@ -213,9 +221,12 @@ def run_locked(state, source, action, packages):
         print('Recovery snapshot: '+record['rollback']['snapshot'], file=sys.stderr, flush=True)
     write_record(path, record)
     try:
-        invoke(plan)
+        (executor or invoke)(plan)
         record['state'] = 'committed'
-    except (subprocess.TimeoutExpired, KeyboardInterrupt) as error:
+    except TransactionCancelled as error:
+        record.update(state='cancelled', outcome='package_commit_not_authorized', error=str(error))
+        raise
+    except (subprocess.TimeoutExpired, KeyboardInterrupt, TransactionUncertain) as error:
         # Killing a Podman exec client does not prove that its package process stopped.
         record.update(state='interrupted', outcome='unknown', recovery_required=True,
             error=str(error), recovery='Inspect package processes, locks and database health before manually resolving this record')
@@ -234,11 +245,12 @@ def run_locked(state, source, action, packages):
     return record
 
 
-def transaction(source, action, packages):
+def transaction(source, action, packages, executor=None):
     # Reject malformed requests before any authentication, subprocess or journal access.
     execute_plan(source, action, packages)
     with locked_source(source) as state:
-        print(json.dumps(run_locked(state, source, action, packages), indent=2))
+        arguments = {} if executor is None else dict(executor=executor)
+        print(json.dumps(run_locked(state, source, action, packages, **arguments), indent=2))
 
 
 def environment(action, source=None):

@@ -137,6 +137,10 @@ class Bridge(QObject):
                   'firefox':['firefox','https://example.com'],'settings':['systemsettings'],
                   'monitor':['plasma-systemmonitor']}
         argv=programs.get(name)
+        if name=='center':argv=['void-center']
+        if Path('/etc/void-desktop').is_file():
+            argv={'terminal':['kgx'],'files':['nautilus'],'editor':['gnome-text-editor'],
+                  'settings':['gnome-control-center'],'monitor':['gnome-system-monitor']}.get(name,argv)
         if argv and shutil.which(argv[0]):QProcess.startDetached(argv[0],argv[1:])
     @Slot(str,str)
     def preference(self,name,value):

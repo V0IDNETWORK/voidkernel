@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "arch-overview",
+      "name": "Arch Linux project overview",
+      "url": "https://archlinux.org/about/",
+      "source_type": "distribution-documentation",
+      "version": "unversioned documentation snapshot",
+      "investigated": "2027-01-01",
+      "architectures": ["x86_64"],
+      "status": "reviewed",
+      "report": "DISTRIBUTION_BASE_DECISION.md"
+    },
+    {
+      "id": "debian-releases",
+      "name": "Debian release policy and release information",
+      "url": "https://www.debian.org/releases/",
+      "source_type": "distribution-documentation",
+      "version": "unversioned documentation snapshot",
+      "investigated": "2027-01-01",
+      "architectures": ["architecture-independent"],
+      "status": "reviewed",
+      "report": "DISTRIBUTION_BASE_DECISION.md"
+    },
+    {
+      "id": "qt-process",
+      "name": "Qt for Python QProcess",
+      "url": "https://doc.qt.io/qtforpython-6/PySide6/QtCore/QProcess.html",
+      "source_type": "official-documentation",
+      "version": "unversioned documentation snapshot",
+      "investigated": "2027-01-01",
+      "architectures": ["x86_64", "architecture-independent"],
+      "status": "reviewed",
+      "report": "package-management/app-center-runtime.md"
+    },
+    {
+      "id": "archiso",
+      "name": "ArchWiki Archiso",
+      "url": "https://wiki.archlinux.org/title/Archiso",
+      "source_type": "distribution-documentation",
+      "version": "unversioned documentation snapshot",
+      "investigated": "2027-01-01",
+      "architectures": [
+        "x86_64",
+        "architecture-independent"
+      ],
+      "status": "reviewed",
+      "report": "live-iso/boot-and-installation.md"
+    },
+    {
+      "id": "kali-images",
+      "name": "Kali image selection",
+      "url": "https://www.kali.org/docs/introduction/what-image-to-download/",
+      "source_type": "distribution-documentation",
+      "version": "unversioned documentation snapshot",
+      "investigated": "2027-01-01",
+      "architectures": [
+        "x86_64",
+        "architecture-independent"
+      ],
+      "status": "reviewed",
+      "report": "live-iso/boot-and-installation.md"
+    },
+    {
+      "id": "calamares",
+      "name": "Calamares overview",
+      "url": "https://calamares.io/about/",
+      "source_type": "official-documentation",
+      "version": "unversioned documentation snapshot",
+      "investigated": "2027-01-01",
+      "architectures": [
+        "x86_64",
+        "architecture-independent"
+      ],
+      "status": "reviewed",
+      "report": "installers/framework-selection.md"
+    },
+    {
+      "id": "gnome-dconf",
+      "name": "GNOME system defaults",
+      "url": "https://help.gnome.org/admin/system-admin-guide/stable/dconf-custom-defaults.html.en",
+      "source_type": "official-documentation",
+      "version": "unversioned documentation snapshot",
+      "investigated": "2027-01-01",
+      "architectures": [
+        "x86_64",
+        "architecture-independent"
+      ],
+      "status": "reviewed",
+      "report": "gnome/desktop-integration.md"
+    },
+    {
+      "id": "gnome-hig",
+      "name": "GNOME UI styling",
+      "url": "https://developer.gnome.org/hig/guidelines/ui-styling.html",
+      "source_type": "official-documentation",
+      "version": "unversioned documentation snapshot",
+      "investigated": "2027-01-01",
+      "architectures": [
+        "x86_64",
+        "architecture-independent"
+      ],
+      "status": "reviewed",
+      "report": "gnome/desktop-integration.md"
+    },
+    {
+      "id": "pacman-signing",
+      "name": "ArchWiki package signing",
+      "url": "https://wiki.archlinux.org/title/Pacman/Package_signing",
+      "source_type": "distribution-documentation",
+      "version": "unversioned documentation snapshot",
+      "investigated": "2027-01-01",
+      "architectures": [
+        "x86_64",
+        "architecture-independent"
+      ],
+      "status": "reviewed",
+      "report": "package-management/trust-and-isolation.md"
+    },
+    {
+      "id": "flatpak-permissions",
+      "name": "Flatpak sandbox permissions",
+      "url": "https://docs.flatpak.org/en/latest/sandbox-permissions.html",
+      "source_type": "official-documentation",
+      "version": "unversioned documentation snapshot",
+      "investigated": "2027-01-01",
+      "architectures": [
+        "x86_64",
+        "architecture-independent"
+      ],
+      "status": "reviewed",
+      "report": "package-management/trust-and-isolation.md"
+    },
+    {
+      "id": "distrobox",
+      "name": "Distrobox documentation",
+      "url": "https://distrobox.it/",
+      "source_type": "official-documentation",
+      "version": "unversioned documentation snapshot",
+      "investigated": "2027-01-01",
+      "architectures": [
+        "x86_64",
+        "architecture-independent"
+      ],
+      "status": "reviewed",
+      "report": "package-management/trust-and-isolation.md"
+    },
+    {
+      "id": "source-date-epoch",
+      "name": "Reproducible Builds SOURCE_DATE_EPOCH",
+      "url": "https://reproducible-builds.org/docs/source-date-epoch/",
+      "source_type": "specification",
+      "version": "unversioned documentation snapshot",
+      "investigated": "2027-01-01",
+      "architectures": [
+        "x86_64",
+        "architecture-independent"
+      ],
+      "status": "reviewed",
+      "report": "release-engineering/evidence-and-reproducibility.md"
+    },
+    {
+      "id": "systemd-analyze",
+      "name": "systemd-analyze manual",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd-analyze.html",
+      "source_type": "official-documentation",
+      "version": "systemd 263 manual",
+      "investigated": "2027-01-01",
+      "architectures": [
+        "x86_64",
+        "architecture-independent"
+      ],
+      "status": "reviewed",
+      "report": "performance/measurement-method.md"
+    }
+  ]
+}

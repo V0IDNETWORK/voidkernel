@@ -8,8 +8,10 @@ still requires separate signature, package licensing and hardware review.
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
+import statistics
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,27 +88,152 @@ def recovery_target(*reports):
     raise GateError('No installed phase with recovery evidence')
 
 
+def verify_boot_command(invocation, firmware, live, iso):
+    require(isinstance(invocation, list) and invocation and
+            all(isinstance(argument, str) for argument in invocation) and
+            Path(invocation[0]).name == 'qemu-system-x86_64', 'Expected a QEMU argument list')
+    singleton = {'-machine': 'q35', '-accel': 'kvm', '-cpu': 'host', '-smp': '2',
+                 '-display': 'none', '-monitor': 'none',
+                 '-nic': 'user,model=virtio-net-pci', '-boot': 'order=d' if live else 'order=c'}
+    allowed = set(singleton) | {'-m', '-serial', '-qmp', '-drive', '-device', '-cdrom'}
+    options = {}
+    index = 1
+    while index < len(invocation):
+        flag = invocation[index]
+        if flag == '-no-reboot':
+            value = ''
+            index += 1
+        else:
+            require(flag in allowed and index + 1 < len(invocation),
+                    'Unsupported or incomplete QEMU option')
+            value = invocation[index + 1]
+            require(value and not value.startswith('-'), 'Missing QEMU option value')
+            index += 2
+        options.setdefault(flag, []).append(value)
+    require(all(options.get(flag) == [value] for flag, value in singleton.items()) and
+            options.get('-no-reboot') == [''], 'Contradictory QEMU boot configuration')
+    require(all(len(options.get(flag, [])) == 1 for flag in ('-m', '-serial', '-qmp')) and
+            options['-m'][0].isdigit() and int(options['-m'][0]) > 0,
+            'Missing or ambiguous QEMU runtime configuration')
+    require(options.get('-cdrom', []) == ([iso] if live else []), 'QEMU media differs from tested ISO')
+    devices = ['virtio-gpu-pci', 'qemu-xhci', 'usb-tablet',
+               'virtio-blk-pci,drive=target_disk,serial=VOID_ACCEPTANCE',
+               'virtio-scsi-pci,id=qa_scsi', 'scsi-cd,drive=qa_seed,bus=qa_scsi.0']
+    require(options.get('-device') == devices, 'Unsupported QEMU device configuration')
+    drives = options.get('-drive', [])
+    require(len(drives) == (4 if firmware == 'uefi' else 2), 'Unexpected QEMU storage or firmware')
+    require(re.fullmatch(r'file=/[^,]+[.]qcow2,if=none,id=target_disk,format=qcow2', drives[0]) and
+            re.fullmatch(r'file=/[^,]+/qa-seed[.]iso,if=none,id=qa_seed,media=cdrom,format=raw,readonly=on', drives[1]),
+            'Only the acceptance disk and read-only QA seed are supported')
+    if firmware == 'uefi':
+        require(drives[2] == 'if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd' and
+                re.fullmatch(r'if=pflash,format=raw,file=/[^,]+/vars[.]fd', drives[3]),
+                'Missing or contradictory UEFI firmware evidence')
+    return drives[0].split(',', 1)[0].removeprefix('file=')
+
+
+def measurement_number(value):
+    if type(value) not in (int, float) or value < 0:
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def verify_measurements(detail):
+    require(isinstance(detail, dict), 'Missing measurement record')
+    samples = detail.get('samples')
+    require(isinstance(samples, list) and len(samples) == 10, 'Missing idle samples')
+    for sample in samples:
+        require(isinstance(sample, dict) and measurement_number(sample.get('cpu_percent')) and
+                sample['cpu_percent'] <= 100 and
+                type(sample.get('memory_used_bytes')) is int and
+                type(sample.get('memory_total_bytes')) is int and
+                0 <= sample['memory_used_bytes'] <= sample['memory_total_bytes'] and
+                0 < sample['memory_total_bytes'] < 2**64, 'Invalid idle sample')
+    require(measurement_number(detail.get('cpu_mean_percent')) and detail['cpu_mean_percent'] <= 100 and
+            measurement_number(detail.get('memory_used_median_bytes')) and
+            measurement_number(detail.get('uptime_seconds')), 'Invalid measurement summary')
+    require(math.isclose(detail['cpu_mean_percent'], statistics.mean(
+                sample['cpu_percent'] for sample in samples), rel_tol=1e-9, abs_tol=1e-7) and
+            math.isclose(detail['memory_used_median_bytes'], statistics.median(
+                sample['memory_used_bytes'] for sample in samples), rel_tol=1e-9, abs_tol=1e-7),
+            'Measurement summary contradicts samples')
+    launches = detail.get('command_launch')
+    require(isinstance(launches, dict) and set(launches) == {'true', 'python', 'shell'},
+            'Missing command launch measurements')
+    for launch in launches.values():
+        require(isinstance(launch, dict) and measurement_number(launch.get('median_ms')) and
+                isinstance(launch.get('samples_ms'), list) and len(launch['samples_ms']) == 7 and
+                all(measurement_number(value) for value in launch['samples_ms']),
+                'Invalid command launch measurements')
+        require(math.isclose(launch['median_ms'], statistics.median(launch['samples_ms']),
+                             rel_tol=1e-9, abs_tol=1e-7), 'Command launch median contradicts samples')
+
+
 def verify_report(report, actual):
-    require(type(report['schema_version']) is int and report['schema_version'] in (1, 2) and
+    require(type(report['schema_version']) is int and report['schema_version'] == 2 and
             report['mode'] == 'install' and
             report['passed'] is True and 'resumed_from' not in report and 'error' not in report,
             'A successful fresh installation run is required')
     require(report['iso_sha256'] == actual, 'QEMU ran different ISO bytes')
+    require(isinstance(report.get('iso'), str) and report['iso'], 'Missing tested ISO path')
     require([p['phase'] for p in report['phases']] == list(PHASES), 'Incomplete phase sequence')
+    targets = {}
     for phase in report['phases']:
         name = phase['phase']
         firmware, live, required = PHASES[name]
-        if report['schema_version'] == 2 and name == 'installed':
+        if name == 'installed':
             required = required | {'failed_upgrade_recovery_point', 'on_demand_control_center_cost'}
         guest = phase['guest']
+        invocation = phase['qemu_command']
+        require(isinstance(invocation, list) and invocation and
+                all(isinstance(argument, str) for argument in invocation) and
+                Path(invocation[0]).name == 'qemu-system-x86_64',
+                f'Expected a QEMU argument list for {name}')
         require(phase['firmware'] == firmware and phase['live_iso_attached'] is live and
-                ('-cdrom' in phase['qemu_command']) == live and phase['passed'] is True and
-                phase['exit_code'] == 0 and phase['reboot_requested_and_vm_reset'] is True and
+                invocation.count('-cdrom') == int(live) and phase['passed'] is True and
+                type(phase['exit_code']) is int and phase['exit_code'] == 0 and
+                phase['reboot_requested_and_vm_reset'] is True and
                 guest['phase'] == name and guest['passed'] is True, f'Invalid boot evidence for {name}')
+        if live:
+            media = invocation.index('-cdrom') + 1
+            require(media < len(invocation) and invocation[media] == report['iso'],
+                    f'QEMU media differs from the tested ISO path for {name}')
+        targets[name] = verify_boot_command(invocation, firmware, live, report['iso'])
         checks = guest['checks']
         names = {c['name'] for c in checks}
         require(required <= names and len(names) == len(checks) and
                 all(c['status'] == 'PASS' for c in checks), f'Missing or failed checks in {name}')
+        for check in checks:
+            detail = check.get('detail')
+            require('error' not in check and isinstance(detail, (dict, list, str)) and detail and
+                    (not isinstance(detail, dict) or
+                     ('error' not in detail and detail.get('passed', True) is True)),
+                    f'Missing or contradictory check detail in {name}')
+        details = {c['name']: c['detail'] for c in checks}
+        if name in {'installed', 'recovered'}:
+            verify_measurements(details['idle_and_command_launch_measurements'])
+        if name == 'installed':
+            isolation = details['installed_account_isolation']
+            require(isinstance(isolation, dict) and
+                    all(isolation.get(key) is True for key in
+                        ('live_account_removed', 'root_locked', 'graphical_login_required')),
+                    'Missing installed account isolation evidence')
+            lifecycle = details['package_install_run_update_remove']
+            require(isinstance(lifecycle, dict) and lifecycle.get('package') == 'tree',
+                    'Missing package lifecycle evidence')
+            operations = lifecycle.get('operations')
+            require(isinstance(operations, list) and len(operations) == 3 and
+                    all(isinstance(operation, dict) for operation in operations) and
+                    [operation.get('action') for operation in operations] == ['install', 'update', 'remove'] and
+                    all(type(operation.get('exit_code')) is int and operation['exit_code'] == 0
+                        for operation in operations), 'Invalid package lifecycle results')
+            cost = details['on_demand_control_center_cost']
+            require(isinstance(cost, dict), 'Missing Control Center cost evidence')
+            verify_measurements(cost.get('idle'))
+            verify_measurements(cost.get('control_center_running'))
         if report['schema_version'] == 2:
             details = {c['name']: c.get('detail') for c in checks}
             if name == 'restore':
@@ -116,6 +243,8 @@ def verify_report(report, actual):
                 require(all(details['restored_system_boot_and_file'].get(k) is True for k in
                             ('package_database_ok', 'restored_file', 'live_kernel_commandline_absent')),
                         'Missing recovered system evidence')
+    require(targets['install'] == targets['installed'] and targets['restore'] == targets['recovered'],
+            'Installation or restoration booted a different virtual disk')
 
 
 def private(path):
