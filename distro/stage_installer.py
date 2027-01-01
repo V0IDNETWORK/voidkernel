@@ -11,6 +11,7 @@ import tempfile
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from void_release_check import private
+from package_mirrors import configure as configure_mirrors
 
 
 def stage_installer_console(root):
@@ -82,6 +83,7 @@ def stage(root, project):
     for tree in (source, share):
         if tree.is_symlink() or any(p.is_symlink() for p in tree.rglob('*')):
             raise ValueError('userland symlinks are not supported')
+    configure_mirrors(root)
     if share.exists():
         saved = Path(tempfile.mkdtemp(prefix='previous-userland-', dir=root.parent))
         share.rename(saved/'void')

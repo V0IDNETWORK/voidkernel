@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { readFile, readdir } from 'node:fs/promises';
 import { request } from 'node:http';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createPortalServer } from '../server.mjs';
+import { createPortalServer, parseListenAddress } from '../server.mjs';
 import { createReleaseLoader, GITHUB_RELEASES_URL } from '../lib/releases.mjs';
 
 const portalRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,6 +29,22 @@ function rawRequest(port, path, method = 'GET') {
 }
 
 try {
+  assert.deepEqual(parseListenAddress({}), { host: '127.0.0.1', port: 3101 }, 'Standalone service must default to loopback');
+  assert.deepEqual(parseListenAddress({ HOST: '127.0.0.1', PORT: '3102' }), { host: '127.0.0.1', port: 3102 });
+  assert.deepEqual(parseListenAddress({ HOST: '::1' }), { host: '::1', port: 3101 }, 'IPv6 loopback must be accepted');
+  assert.deepEqual(parseListenAddress({ HOST: '172.19.0.1' }), { host: '172.19.0.1', port: 3101 }, 'An explicit private bridge IP must be accepted');
+  for (const host of ['localhost', 'https://127.0.0.1', '127.0.0.1:3101', '[::1]', '127.0.0.999', '127.0.0.1 ']) {
+    assert.throws(() => parseListenAddress({ HOST: host }), /HOST must be an IPv4 or IPv6 address/, 'Invalid HOST accepted: ' + host);
+  }
+  for (const port of ['0', '65536', '3101abc', '-1']) assert.throws(() => parseListenAddress({ PORT: port }), /PORT must be an integer/);
+  const invalidHost = spawnSync(process.execPath, [resolve(portalRoot, 'server.mjs')], {
+    env: { ...process.env, HOST: 'localhost', PORT: '3101' }, encoding: 'utf8', timeout: 5000, windowsHide: true,
+  });
+  assert.ifError(invalidHost.error);
+  assert.equal(invalidHost.status, 1, 'CLI must fail before listening for an invalid HOST');
+  assert.match(invalidHost.stderr, /HOST must be an IPv4 or IPv6 address/);
+  assert.doesNotMatch(invalidHost.stdout, /listening/);
+  console.log('PASS: default/explicit loopback and private bridge binding configuration; invalid HOST/PORT and invalid-host CLI startup are rejected.');
   await readFile(resolve(distRoot, 'index.html'), 'utf8').catch(() => { throw new Error('Build the portal first with npm run build.'); });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');

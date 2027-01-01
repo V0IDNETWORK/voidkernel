@@ -1,6 +1,7 @@
 import { createReadStream } from 'node:fs';
 import { realpath, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { isIP } from 'node:net';
 import { dirname, extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -20,6 +21,7 @@ const MIME = {
   '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.md': 'text/markdown; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
@@ -147,16 +149,32 @@ export function createPortalServer({ distRoot = resolve(PORTAL_ROOT, 'dist'), re
   });
 }
 
-if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  const value = process.env.PORT || '3101';
+/** Keep standalone deployments on loopback; accept an explicit IP for private proxies. */
+export function parseListenAddress(environment = process.env) {
+  const value = environment.PORT || '3101';
   const port = Number(value);
   if (!/^\d+$/.test(value) || !Number.isInteger(port) || port < 1 || port > 65535) {
-    console.error('PORT must be an integer between 1 and 65535.');
+    throw new Error('PORT must be an integer between 1 and 65535.');
+  }
+  const host = environment.HOST || '127.0.0.1';
+  if (isIP(host) === 0) throw new Error('HOST must be an IPv4 or IPv6 address.');
+  return { host, port };
+}
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  let address;
+  try {
+    address = parseListenAddress();
+  } catch (error) {
+    console.error(error.message);
     process.exitCode = 1;
-  } else {
+  }
+  if (address) {
+    const { host, port } = address;
     const server = createPortalServer();
     server.on('error', error => { console.error('Portal server failed: ' + error.code); process.exitCode = 1; });
-    server.listen(port, '127.0.0.1', () => { console.log('VOIDKERNEL portal listening on http://127.0.0.1:' + port); });
+    const displayHost = isIP(host) === 6 ? '[' + host + ']' : host;
+    server.listen(port, host, () => { console.log('VOIDKERNEL portal listening on http://' + displayHost + ':' + port); });
     for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => { server.close(); server.closeIdleConnections(); });
   }
 }

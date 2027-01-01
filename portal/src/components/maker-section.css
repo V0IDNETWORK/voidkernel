@@ -1,0 +1,168 @@
+.maker-section .maker-projects {
+  margin-bottom: 36px;
+}
+
+.maker-section .maker-websites {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.maker-section .maker-website {
+  --website-accent: var(--lime);
+  --website-line: #424d29;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 232px;
+  padding: 20px;
+  overflow: hidden;
+  border: 1px solid var(--website-line);
+  border-radius: 12px;
+  background: #12160e;
+  color: var(--website-accent);
+  transition: border-color .2s, background .2s;
+}
+
+.maker-section .website-wembo {
+  --website-accent: var(--violet);
+  --website-line: #443b5c;
+  border-radius: 12px 36px 12px 12px;
+  background: #15121d;
+}
+
+.maker-section .maker-website:hover,
+.maker-section .maker-website:focus-visible {
+  border-color: var(--website-accent);
+  background: #1a2013;
+}
+
+.maker-section .website-wembo:hover,
+.maker-section .website-wembo:focus-visible {
+  background: #211b2c;
+}
+
+.maker-section .website-card-top,
+.maker-section .website-card-bottom {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.maker-section .website-card-top > span {
+  font: 600 22px/1.2 'Space Grotesk Variable', sans-serif;
+  letter-spacing: -.8px;
+}
+
+.maker-section .website-card-top > svg {
+  transition: transform .2s;
+}
+
+.maker-section .maker-website:hover .website-card-top > svg {
+  transform: translate(2px, -2px);
+}
+
+.maker-section .maker-website-art {
+  width: 160px;
+  height: 110px;
+  align-self: center;
+  flex: 1;
+  margin-block: 8px;
+  min-height: 110px;
+}
+
+.maker-section .website-art-orbit {
+  stroke: var(--website-accent);
+  stroke-opacity: .3;
+  stroke-width: 1;
+}
+
+.maker-section .website-art-line {
+  stroke: var(--website-accent);
+  stroke-opacity: .2;
+  stroke-width: 1;
+}
+
+.maker-section .website-art-solid,
+.maker-section .website-art-node {
+  fill: var(--website-accent);
+}
+
+.maker-section .website-card-bottom {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--website-line);
+  color: #e4e7df;
+}
+
+.maker-section .website-card-bottom > bdi {
+  direction: ltr;
+  font: 500 14px/1.5 'Space Grotesk Variable', sans-serif;
+}
+
+.maker-section .website-card-bottom > span {
+  font-size: 10px;
+  line-height: 1.8;
+  color: #b7beae;
+}
+
+.maker-section .website-wembo .website-card-bottom > span {
+  color: #bfb6d1;
+}
+
+@media (max-width: 1100px) and (min-width: 781px) {
+  .maker-section .maker-websites { gap: 12px; }
+  .maker-section .maker-website { padding: 15px; min-height: 220px; }
+  .maker-section .website-card-top > span { font-size: 19px; }
+}
+
+@media (max-width: 780px) {
+  .maker-section .maker-websites { gap: 14px; }
+}
+
+@media (max-width: 480px) {
+  .maker-section .maker-heading .network-brand { gap: 8px; }
+  .maker-section .maker-heading .network-brand__image { width: 70px; height: 70px; }
+  .maker-section .maker-heading .network-brand__name { font-size: 27px; }
+  .maker-section .maker-website { padding: 15px; min-height: 218px; }
+  .maker-section .website-card-top > span { font-size: 19px; }
+  .maker-section .maker-website-art { width: 136px; max-width: 100%; }
+}
+
+@media (max-width: 380px) {
+  .maker-section .maker-heading .network-brand__image { width: 58px; height: 58px; }
+  .maker-section .maker-heading .network-brand__name { font-size: 23px; }
+  .maker-section .maker-websites { grid-template-columns: 1fr; }
+  .maker-section .maker-website { min-height: 222px; padding: 20px; }
+  .maker-section .maker-website-art { width: 160px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maker-section .maker-website,
+  .maker-section .website-card-top > svg { transition: none; }
+  .maker-section .maker-website:hover .website-card-top > svg { transform: none; }
+}
+.maker-section .maker-heading .network-brand {
+  flex-direction: row-reverse;
+  gap: 12px;
+}
+
+.maker-section .maker-heading .network-brand__image {
+  width: 84px;
+  height: 84px;
+}
+
+.maker-section .maker-heading .network-brand__name {
+  font-size: clamp(23px, 2.3vw, 32px);
+  letter-spacing: -.9px;
+}
+
+[dir=ltr] .maker-section .maker-heading .network-brand {
+  flex-direction: row;
+}

@@ -5,7 +5,7 @@ permissions:
 jobs:
   foundation:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Install engineering tools
@@ -18,22 +18,19 @@ jobs:
             sudo apt-get install -y qemu-system-riscv
           fi
       - name: Build and run bootstrap regression suite
+        shell: bash
         run: |
+          set -euo pipefail
           python3 tools/audit_tree.py --output build/test-results/file-review.json
           make check
           make -j2 all prototypes
           make test
           make TOOLCHAIN=gcc BUILD_DIR=build/gcc -j2 all prototypes
-          python3 tests/test_voidcore.py
-          python3 tests/test_vpm.py
-          python3 tests/test_vpk.py
-          python3 tests/test_sbom.py
-          python3 tests/test_release_sign.py
-          python3 tests/test_release_check.py
-          python3 tests/test_research_check.py
-          python3 tests/test_app_center.py
+          for suite in tests/test_*.py; do
+            printf 'Run %s\n' "$suite"
+            python3 "$suite"
+          done
           python3 tools/void_research_check.py
-          python3 tests/test_installer.py
           python3 tests/gui_test.py --firmware bios
           python3 tests/gui_test.py --firmware uefi
           make static-analysis
@@ -50,3 +47,24 @@ jobs:
             build/x86_64/voidkernel.map
             build/aarch64/voidkernel.elf
             build/riscv64/voidkernel.elf
+  portal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: portal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: portal/package-lock.json
+      - name: Install portal dependencies
+        run: npm ci
+      - name: Build portal
+        run: npm run build
+      - name: Check portal assets and documentation
+        run: npm run check
+      - name: Check portal HTTP server and release API
+        run: npm run check:server

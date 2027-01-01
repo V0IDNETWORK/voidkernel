@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /os/
+
+Sitemap: https://voidnetwork.ir/os/sitemap.xml

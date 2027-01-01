@@ -4,9 +4,9 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const LIME = 0xd8ff42;
 
-function CoreFallback() {
+function CoreFallback({ structure, label }) {
   return (
-    <svg viewBox="0 0 600 570" role="img" aria-label="VoidKernel core: a sculpted orbital ring" style={{ width: '100%', height: '100%' }}>
+    <svg viewBox="0 0 600 570" role="img" aria-label={label} style={{ width: '100%', height: '100%' }}>
       <defs>
         <linearGradient id="void-metal" x1="0" y1="0" x2="1" y2="1">
           <stop stopColor="#a0b19b" /><stop offset=".2" stopColor="#26332c" /><stop offset=".45" stopColor="#0a100c" /><stop offset=".7" stopColor="#586749" /><stop offset="1" stopColor="#d8ff42" />
@@ -16,7 +16,7 @@ function CoreFallback() {
       <circle cx="300" cy="290" r="240" fill="url(#void-aura)" />
       <g transform="translate(300 280) rotate(-27)" fill="none">
         <ellipse rx="235" ry="100" stroke="#a9c38a" strokeOpacity=".24" />
-        <ellipse rx="155" ry="182" stroke="url(#void-metal)" strokeWidth="76" />
+        <ellipse rx="155" ry="182" stroke={structure ? '#b6a1ff' : 'url(#void-metal)'} strokeWidth={structure ? '2' : '76'} />
         <ellipse rx="126" ry="158" stroke="#d8ff42" strokeWidth="3" />
         <ellipse rx="177" ry="204" stroke="#d8ff42" strokeOpacity=".45" strokeWidth="1" />
         {Array.from({ length: 28 }, (_, index) => <path key={index} d="M 136 0 L 193 0" stroke="#d8ff42" strokeOpacity={index % 4 === 0 ? '.8' : '.18'} strokeWidth="2" transform={`rotate(${index * 360 / 28})`} />)}
@@ -26,18 +26,18 @@ function CoreFallback() {
 }
 
 /** A completely procedural sculpture. No model, HDRI or texture downloads. */
-export default function CoreScene({ paused = false, reducedMotion = false, onReady }) {
+export default function CoreScene({ paused = false, reducedMotion = false, structure = false, lang = 'en', onReady }) {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
   const controllerRef = useRef(null);
-  const modeRef = useRef({ paused, reducedMotion });
+  const modeRef = useRef({ paused, reducedMotion, structure });
   const readyRef = useRef(onReady);
   const [fallback, setFallback] = useState(false);
 
   useEffect(() => {
-    modeRef.current = { paused, reducedMotion };
+    modeRef.current = { paused, reducedMotion, structure };
     controllerRef.current?.update();
-  }, [paused, reducedMotion]);
+  }, [paused, reducedMotion, structure]);
 
   useEffect(() => { readyRef.current = onReady; }, [onReady]);
 
@@ -127,6 +127,9 @@ export default function CoreScene({ paused = false, reducedMotion = false, onRea
     toroidGeometry.computeVertexNormals();
     const toroid = new THREE.Mesh(toroidGeometry, metal);
     sculpture.add(toroid);
+    const structureMaterial = new THREE.MeshBasicMaterial({ color: 0xb6a1ff, wireframe: true, transparent: true, opacity: 0.55 });
+    const vanes = new THREE.Group();
+    sculpture.add(vanes);
 
     // Six continuous illuminated seams follow the twist instead of a generic wireframe.
     for (let side = 0; side < sides; side += 1) {
@@ -146,13 +149,13 @@ export default function CoreScene({ paused = false, reducedMotion = false, onRea
       blade.position.copy(point);
       blade.rotation.set(0, 0, angle - Math.PI / 2);
       blade.rotateY(angle * 2);
-      sculpture.add(blade);
+      vanes.add(blade);
       if (index % 3 === 0) {
         const seam = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.88, 0.012), glow);
         seam.position.copy(blade.position);
         seam.quaternion.copy(blade.quaternion);
         seam.translateZ(0.057);
-        sculpture.add(seam);
+        vanes.add(seam);
       }
     }
 
@@ -208,6 +211,9 @@ export default function CoreScene({ paused = false, reducedMotion = false, onRea
     const current = { x: 0, y: 0 };
     const canAnimate = () => !destroyed && visible && !document.hidden && !modeRef.current.paused && !modeRef.current.reducedMotion;
     const render = () => {
+      toroid.material = modeRef.current.structure ? structureMaterial : metal;
+      chassis.visible = !modeRef.current.structure;
+      vanes.visible = !modeRef.current.structure;
       sculpture.rotation.x = 0.28 + current.y * 0.12;
       sculpture.rotation.y = -0.46 + current.x * 0.22;
       sculpture.rotation.z = -0.4 + rotation;
@@ -226,6 +232,7 @@ export default function CoreScene({ paused = false, reducedMotion = false, onRea
       render();
     };
     const update = () => {
+      if (!destroyed && visible && !document.hidden) render();
       if (canAnimate() && !running) {
         running = true;
         lastTime = performance.now();
@@ -234,7 +241,6 @@ export default function CoreScene({ paused = false, reducedMotion = false, onRea
         window.cancelAnimationFrame(frame);
         frame = 0;
         running = false;
-        if (!destroyed && visible && !document.hidden) render();
       }
     };
     controllerRef.current = { update };
@@ -260,7 +266,7 @@ export default function CoreScene({ paused = false, reducedMotion = false, onRea
       previousX = event.clientX;
     };
     const pointerDown = (event) => {
-      if (event.pointerType !== 'mouse' || modeRef.current.reducedMotion || modeRef.current.paused) return;
+      if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0) || modeRef.current.reducedMotion || modeRef.current.paused) return;
       dragging = true;
       previousX = event.clientX;
       canvas.setPointerCapture(event.pointerId);
@@ -321,6 +327,8 @@ export default function CoreScene({ paused = false, reducedMotion = false, onRea
         else if (object.material) materials.add(object.material);
       });
       geometries.forEach((geometry) => geometry.dispose());
+      // The alternate material may be detached when the scene is disposed.
+      materials.add(structureMaterial);
       materials.forEach((material) => material.dispose());
       environment.dispose();
       renderer.dispose();
@@ -329,8 +337,8 @@ export default function CoreScene({ paused = false, reducedMotion = false, onRea
 
   return (
     <div className="core-scene" ref={rootRef} style={{ width: '100%', height: '100%', position: 'relative' }}>
-      <canvas ref={canvasRef} tabIndex={fallback ? -1 : 0} aria-label="Interactive 3D VoidKernel core. Drag or use the arrow keys to rotate the sculpted orbital ring." role="img" style={{ display: fallback ? 'none' : 'block', width: '100%', height: '100%', touchAction: 'pan-y' }} />
-      {fallback && <CoreFallback />}
+      <canvas ref={canvasRef} tabIndex={fallback ? -1 : 0} aria-label={lang === 'fa' ? 'هستهٔ سه‌بعدی تعاملی VOIDKERNEL؛ برای چرخش بکشید یا از کلیدهای جهت‌نما استفاده کنید.' : 'Interactive 3D VOIDKERNEL core. Drag or use the arrow keys to rotate.'} role="img" style={{ display: fallback ? 'none' : 'block', width: '100%', height: '100%', touchAction: 'pan-y' }} />
+      {fallback && <CoreFallback structure={structure} label={lang === 'fa' ? 'نمای ثابت هستهٔ VOIDKERNEL' : 'Still view of the VOIDKERNEL core'} />}
     </div>
   );
 }

@@ -82,8 +82,13 @@ static void memory_test(void)
 }
 
 typedef struct { int x, y, w, h; bool open, visible; } window_t;
-static window_t windows[8];
-static unsigned zorder[8];
+static window_t windows[ARRAY_SIZE(names)];
+static unsigned zorder[ARRAY_SIZE(names)];
+static window_t *window_for_tool(unsigned tool)
+{
+    if (tool >= ARRAY_SIZE(windows)) { return NULL; }
+    return &windows[tool];
+}
 static bool start_menu, map_view, pci_view, cursor_blink = true;
 static unsigned cpu_percent, cwd_node;
 static char cwd[256] = "/home", toast[100], file_form[72], file_filter[40];
@@ -456,8 +461,8 @@ static void render(mouse_state_t mouse)
     text(w - 256, 28, "LOCAL / SINGLE CPU", MUTED);
     text(w - 256, 52, "NATIVE KERNEL WORKSPACE", accent);
     for (unsigned layer = 0; layer < ARRAY_SIZE(zorder); ++layer) {
-        unsigned tool = zorder[layer]; window_t *win = &windows[tool];
-        if (!win->open || !win->visible) { continue; }
+        unsigned tool = zorder[layer]; window_t *win = window_for_tool(tool);
+        if (!win || !win->open || !win->visible) { continue; }
         canvas = screen;
         canvas_rect(screen, win->x + 6, win->y + 8, win->w, win->h, 0);
         canvas_rect(screen, win->x, win->y, win->w, win->h, BORDER);
@@ -617,9 +622,9 @@ static void pointer(mouse_state_t m, bool press, bool release)
         if (n < ARRAY_SIZE(names)) { focus_window(n); start_menu = false; } return;
     }
     start_menu = false;
-    for (int layer = 7; layer >= 0; --layer) {
-        unsigned tool = zorder[layer]; window_t *win = &windows[tool];
-        if (!win->open || !win->visible || m.x < win->x || m.x >= win->x + win->w || m.y < win->y || m.y >= win->y + win->h) { continue; }
+    for (unsigned layer = ARRAY_SIZE(zorder); layer-- > 0;) {
+        unsigned tool = zorder[layer]; window_t *win = window_for_tool(tool);
+        if (!win || !win->open || !win->visible || m.x < win->x || m.x >= win->x + win->w || m.y < win->y || m.y >= win->y + win->h) { continue; }
         focus_window(tool);
         int x = m.x - win->x, y = m.y - win->y;
         if (y < 34) {

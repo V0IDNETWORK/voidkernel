@@ -35,3 +35,11 @@ for compiler in ("gcc", "clang"):
     subprocess.run([str(binary.resolve()), "build/host/winapps/hello.exe", "build/host/winapps/kernel32.dll"],
                    check=True, timeout=60)
 subprocess.run(["python3", "tests/test_exeinfo.py"], check=True)
+
+for compiler in ("gcc", "clang"):
+    binary = output / f"desktop-bounds-{compiler}"
+    subprocess.run([compiler, "-std=gnu17", "-O1", "-g", "-Wall", "-Wextra", "-Werror",
+        "-fno-builtin", "-ffunction-sections", "-fdata-sections", "-Iinclude",
+        "-fsanitize=address,undefined", "-fno-omit-frame-pointer",
+        "tests/host_desktop_bounds.c", "-Wl,--gc-sections", "-o", str(binary)], check=True)
+    subprocess.run([str(binary.resolve())], check=True, timeout=30)

@@ -35,16 +35,20 @@ After building, start the production server:
 npm start
 ```
 
-The server listens on **http://127.0.0.1:3101** and serves the same build at `/` and `/os/`. `/os` redirects to `/os/`; relative build assets work under either mount. Set `PORT` to change the port. The server binds to loopback for use behind a reverse proxy and serves only `dist/`, with no application-shell fallback for unknown files.
+The server listens on **http://127.0.0.1:3101** and serves the same build at `/` and `/os/`. `/os` redirects to `/os/`; relative build assets work under either mount. Set `PORT` to change the port. `HOST` defaults to loopback and accepts an explicit IPv4 or IPv6 address for a private proxy. The server is intended for use behind a reverse proxy and serves only `dist/`, with no application-shell fallback for unknown files.
 
 Health checks are `/healthz` and `/os/healthz`. The releases API is `/api/releases` or `/os/api/releases`. The bundled frontend and the production server require no additional production npm dependencies. `npm run dev` and `npm run preview` serve the static frontend and use the saved release snapshot when the Node API is unavailable.
 
 ## Experience and editing
 
 - Complete English and Persian interfaces, with right-to-left layout and locally served Space Grotesk and Vazirmatn fonts.
-- A procedural Three.js core, lazy-loaded separately from the interface. It has a still SVG fallback when WebGL is unavailable, a pause control, and reduced-motion support.
+- A visible فارسی / English language control saves the visitor's choice. On a first visit, a Persian browser language selects Persian automatically. Desktop preview messages, section labels, and maker content also follow the selected language.
+- The V0IDNETWORK identity uses the supplied metallic VOID artwork through `src/components/NetworkBrand.jsx`. Its local asset is `src/assets/void.jpg`; the compact and emblem variants keep the same artwork across the portal.
+- A bilingual maker section introduces V0IDNETWORK and features `zemx.ir` and `wembo.ir` alongside all 12 original website, social, package registry, and contact links: 14 links in total. Edit these in `src/components/MakerSection.jsx` and its `maker-section.css`; email opens the visitor's mail application.
+- A procedural Three.js core, lazy-loaded separately from the interface. `src/components/CoreStage.jsx` provides metal/wireframe view controls and a pause control. The core has a still SVG fallback when WebGL is unavailable and supports reduced motion.
+- An open source lab in `src/components/ProjectShowcase.jsx` presents the actual VOIDKERNEL repository and the VPM, VPK, and local build tools as CSS 3D artifacts. Native All / Repository / Tools filter buttons work with touch and keyboard, while fine-pointer movement adds optional tilt. Every entry links to the real repository or source file; the tools are part of the VOIDKERNEL repository. Its styles live in `src/components/project-showcase.css`.
 - A responsive desktop concept with a terminal, files, and appearance controls. This is a browser-only interface preview: it does not boot an OS or execute shell commands on the visitor’s computer.
-- Keyboard-accessible dialogs, navigation, source links, and six built-in guides. Guide content lives in `src/data/guides.js`; interface copy and behavior live in `src/App.jsx`; design tokens and responsive styles live in `src/styles.css`.
+- Keyboard-accessible dialogs, navigation, source links, and six built-in guides. Guide content lives in `src/data/guides.js`; interface copy and behavior live in `src/App.jsx`; base design tokens live in `src/styles.css`, with the main visual experience and responsive refinements in `src/experience.css`. Component styles own the maker, brand, showcase, and release panels.
 - Release downloads live in `src/components/ReleaseDownloads.jsx` and `src/components/release-downloads.css`. Visitors can select the research kernel or desktop track and filter real release assets by architecture. Loading, unavailable, retry, and dated-snapshot states are explicit.
 
 No Figma connection or design frame was available. `DESIGN.md` and the CSS custom properties provide the design handoff; this implementation has not been synced to a Figma file.
@@ -63,9 +67,9 @@ npm run check
 
 ## Deployment targets
 
-The configured canonical address is **https://os.voidnetwork.ir/**, with **https://voidnetwork.ir/os/** as the alternate mount. Deployment templates target `94.184.19.180`; see [the deployment guide](deploy/README.md), [subdomain Nginx configuration](deploy/nginx-os.conf), [existing-site path configuration](deploy/nginx-os-path.conf), and [systemd service](deploy/voidkernel-portal.service).
+The canonical production address is **https://voidnetwork.ir/os/**. The optional **https://os.voidnetwork.ir/** subdomain requires its own working DNS and TLS. Deployment templates target `94.184.19.180`; see [the deployment guide](deploy/README.md), [subdomain Nginx configuration](deploy/nginx-os.conf), [existing-site path configuration](deploy/nginx-os-path.conf), and [systemd service](deploy/voidkernel-portal.service).
 
-These are prepared targets and configuration, not a completed deployment. Applying them awaits SSH access and inspection of the existing server. The main `voidnetwork.ir` website remains separate; its current content, routes, and TLS configuration are preserved. The subdomain also needs working DNS and TLS before its HTTPS address can be verified.
+The host was inspected for the January 1, 2027 deployment: the existing site uses a Docker Nginx proxy. The deployment procedure preserves its routes and records artifact checksums, backups, and public verification under the ignored output/deploy directory. The main `voidnetwork.ir` website remains separate; its current content, routes, and TLS configuration are preserved. The subdomain also needs working DNS and TLS before its HTTPS address can be verified.
 
 ## Vercel configuration
 

@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+from package_mirrors import configure as configure_mirrors
 
 
 def main():
@@ -38,7 +39,7 @@ def main():
     if resolv.is_symlink():
         resolv.unlink()
     shutil.copyfile('/etc/resolv.conf', resolv)
-    (root / 'etc/pacman.d/mirrorlist').write_text('Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch\n')
+    configure_mirrors(root)
     config = root / 'etc/pacman.conf'
     text = config.read_text()
     text = text.replace('#ParallelDownloads = 5', 'ParallelDownloads = 4')

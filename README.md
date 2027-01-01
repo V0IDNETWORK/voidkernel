@@ -17,23 +17,29 @@ This development tree is not a production-ready workstation or final release.
 | VOIDKERNEL x86_64 | BIOS/UEFI QEMU software framebuffer desktop, VOID logo, PS/2 input, movable windows, shell, RAMFS, device inventory and bounded x64 Ring 3 PE execution | volatile files; limited original Win32 samples; no Linux ABI, native networking or broad Windows compatibility |
 | VOIDKERNEL ARM64 | QEMU virt serial boot, DTB, memory/RAMFS checks, exception return and timer interrupts | flat-address port; no desktop/user-isolation parity or phone support |
 | VOIDKERNEL RISC-V 64 | QEMU virt/OpenSBI serial boot and port subsystem markers | no graphical or Linux userspace compatibility claim |
-| VOID OS Desktop | separate Arch-derived Linux target root with LTS kernel, GNOME/Wayland, Firefox, Software Center, developer/network packages, VPM and Qt/QML source | January 1 GNOME development image available; fresh installation acceptance failed at the installed login screen. Stable promotion, recovery and physical tests remain pending. |
+| VOID OS Desktop | separate Arch-derived Linux target root with LTS kernel, GNOME/Wayland, Firefox, Software Center, developer/network packages, VPM and Qt/QML source | Development prerelease track. Each image requires its own fresh installation/recovery evidence; see the tagged release and attached manifests. Stable promotion and physical hardware certification remain pending. |
 | Shared Core | headless API/settings/event contracts, read-adapter dispatch, ten palettes, IANA timezone validation and regression tests | identity/sync, complete package/update APIs and mobile adapters remain future work |
 
-Fresh native build/boot checks, BIOS and UEFI GUI scenarios, host sanitizers,
-static analysis and three 10,000-input parser fuzz runs have passed. GUI evidence
+Recorded native checks cover build/boot, BIOS and UEFI GUI scenarios, host
+sanitizers, static analysis and three 10,000-input parser fuzz runs. GUI evidence
 includes real framebuffer images, QMP keyboard/mouse input and five original PE
-samples. The earlier concurrent-build GUI timeout was resolved by successful
-repeats. Final aggregate validation still requires the completed documentation
-and file review; retain the resulting artifact manifest as release evidence.
+samples. The publication workflow reruns the required checks on the final source.
+The GCC failure reported for commit `47ee5dc` is addressed by validating indirect
+desktop window indices, with a sanitizer regression for invalid indices. Compiler
+warnings remain errors. Use the final CI result and artifact manifest as evidence.
 
-The January 1, 2027 GNOME image is published as a development prerelease on
-[GitHub Releases](https://github.com/V0IDNETWORK/voidkernel/releases/tag/desktop-gnome-dev-2027.01.01).
-Its two download parts join into the original ISO. Read the
-[download instructions, checksum and known failures](docs/releases/2027-01-01-gnome-development.md).
-This existing image predates some source changes in the publication commit.
-Fresh full installation/recovery acceptance has not passed. Earlier Plasma RC5
-passed its historical 33-check virtual installation/recovery run on December 31.
+The January 1, 2027 GNOME publication uses tag
+[`desktop-gnome-dev-2027.01.01`](https://github.com/V0IDNETWORK/voidkernel/releases/tag/desktop-gnome-dev-2027.01.01).
+The release workflow promotes its Draft to a public development prerelease only
+after the fixed source passes GitHub CI, a clean image rebuild matches the source
+inventory, fresh installation/recovery acceptance passes, and the ISO parts and
+checksums verify. A release page and files available without authentication
+establish public availability. Its two download parts join into the ISO; read the
+[download and verification instructions](docs/releases/2027-01-01-gnome-development.md).
+`SHA256SUMS.txt`, `manifest.json` and the attached acceptance evidence describe the
+actual released bytes. The original GNOME candidate and its failed/mismatched
+source evidence are historical and cannot verify a rebuilt image. Earlier Plasma
+RC5 passed its historical 33-check virtual installation/recovery run on December 31.
 See the [RC5 results and package SBOM](docs/testing/RC5.md),
 [earlier RC4 results](docs/testing/RC4.md), [installation guide](INSTALL.md),
 [build instructions](BUILD.md), [package manager](PACKAGE_MANAGER.md),
@@ -121,8 +127,15 @@ Current execution: the native [Software Center](docs/VOID_APP_CENTER.md) now use
 real VPM/VPK transactions with disposable installation/removal smoke evidence.
 The [current Stable release decision](reports/VOID_OS_RELEASE_CERTIFICATION.md) is
 NO-GO. The GNOME image and diagnostic VM evidence now exist; fresh full
-installation/recovery acceptance remains incomplete. Development publication
+installation/recovery acceptance is a separate gate for every rebuilt image.
+The certification report records the earlier Stable checkpoint; current
+development publication evidence accompanies the release. Development publication
 does not satisfy the Stable gates.
+
+The [portal](portal/README.md) preserves the interactive 3D core, source repository
+and tools showcase, complete English/Persian interface, and local brand artwork.
+Its browser desktop is an interface preview; downloadable operating-system images
+are delivered through the verified GitHub release assets.
 
 The [research knowledge base](research/README.md) records reviewed upstream sources,
 bounded findings, decisions and unfinished investigations. Validate its structure

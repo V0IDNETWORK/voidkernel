@@ -79,4 +79,5 @@ codex-session-*.md
 # Local production footage, audio, and third-party editing binaries
 /youtube/
 /output/playwright/
+/output/deploy/
 /.playwright-cli/

@@ -257,7 +257,7 @@ def main():
             output = command(['runuser', '-u', username, '--', 'env',
                 'XDG_RUNTIME_DIR='+str(runtime), 'WAYLAND_DISPLAY='+sockets[0],
                 'DBUS_SESSION_BUS_ADDRESS=unix:path='+str(runtime/'bus'), 'MOZ_ENABLE_WAYLAND=1',
-                'python3', '-u', '/run/void-qa-seed/firefox_acceptance.py'], timeout=180)
+                'python3', '-u', '/run/void-qa-seed/firefox_acceptance.py'], timeout=240)
             for line in output.splitlines():
                 if line.startswith('VOID_QA:ARTIFACT '):
                     print(line, flush=True)

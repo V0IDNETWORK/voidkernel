@@ -5,6 +5,7 @@ import './release-downloads.css';
 const REPOSITORY_PATH = '/V0IDNETWORK/voidkernel';
 const ARCHITECTURES = [{ id: 'x86_64', label: 'x86_64' }, { id: 'aarch64', label: 'ARM64' }, { id: 'riscv64', label: 'RISC-V' }];
 const copy = {
+  enter: ['Enter the VOID', 'به دنیای VOID قدم بگذار'],
   title: ['Choose your next frontier.', 'مسیر بعدی خودت را انتخاب کن.'],
   subtitle: ['Real release files. Direct from GitHub.', 'فایل‌های واقعی انتشار، مستقیم از گیت‌هاب.'],
   kernel: ['Research kernel', 'کرنل پژوهشی'], desktop: ['VOID OS Desktop', 'دسکتاپ VOID OS'], architecture: ['Architecture', 'معماری'],
@@ -143,7 +144,7 @@ export default function ReleaseDownloads({ lang = 'en', onGuide }) {
   const checkedDate = data.checkedAt ? new Intl.DateTimeFormat(lang === 'fa' ? 'fa-IR' : 'en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(data.checkedAt)) : null;
 
   return <div className="download-modal-content release-downloads" dir={lang === 'fa' ? 'rtl' : 'ltr'}>
-    <span className="eyebrow">ENTER THE VOID</span>
+    <span className="eyebrow">{t('enter')}</span>
     <h2 id="dialog-title" tabIndex={-1}>{t('title')}</h2>
     <p className="modal-description">{t('subtitle')}</p>
     <div className="track-tabs" role="tablist" aria-label={t('title')} onKeyDown={tabKey}>

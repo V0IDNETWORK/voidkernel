@@ -1,0 +1,37 @@
+.network-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  direction: ltr;
+  vertical-align: middle;
+  color: #f2f4ec;
+}
+
+.network-brand .network-brand__image {
+  display: block;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  mix-blend-mode: screen;
+}
+
+.network-brand .network-brand__name {
+  display: inline-block;
+  font: 600 15px/1.2 'Space Grotesk Variable', sans-serif;
+  letter-spacing: -.4px;
+  white-space: nowrap;
+}
+
+.network-brand--compact { gap: 7px; }
+.network-brand--compact .network-brand__image { width: 28px; height: 28px; }
+.network-brand--compact .network-brand__name { font-size: 11px; letter-spacing: 0; }
+.network-brand--emblem { gap: 0; }
+
+@media (max-width: 380px) {
+  .network-brand .network-brand__image { width: 35px; height: 35px; }
+  .network-brand .network-brand__name { font-size: 13px; }
+  .network-brand--compact .network-brand__image { width: 24px; height: 24px; }
+  .network-brand--compact .network-brand__name { font-size: 10px; }
+}

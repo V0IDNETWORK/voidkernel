@@ -7,9 +7,10 @@ Wants=network-online.target
 Type=simple
 DynamicUser=yes
 WorkingDirectory=/opt/voidkernel-portal/current
-ExecStart=/usr/bin/node /opt/voidkernel-portal/current/server.mjs
+ExecStart=/usr/local/bin/node /opt/voidkernel-portal/current/server.mjs
 Environment=NODE_ENV=production
 Environment=PORT=3101
+Environment=HOST=127.0.0.1
 Restart=on-failure
 RestartSec=5
 TimeoutStopSec=15

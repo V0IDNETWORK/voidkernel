@@ -51,3 +51,59 @@ canvas:focus-visible{outline:2px solid var(--lime);outline-offset:-12px;border-r
 @media(max-width:780px){.hero-visual{width:100%;margin-inline:0}.core-model{left:0;right:0}}
 .desktop-full{width:100%;min-width:0}
 @media(max-width:1200px){.core-model{left:0;right:0}}
+
+/* Readable navigation and a dedicated home for the project's maker. */
+.main-nav{gap:22px;margin-inline-start:0}
+.language-button{width:auto;min-width:76px;min-height:44px;padding-inline:10px;gap:7px}
+.main-nav a{min-height:44px}
+.network-bar{font-size:10px;color:var(--muted);letter-spacing:.3px}
+.network-bar>.wrap>span{direction:inherit}
+.hero-description{font-size:16px;line-height:1.85}
+.experience-copy>p,.developer-copy>p,.download-copy>p{font-size:15px;line-height:1.9}
+.feature-card>p{font-size:14px;line-height:1.85}
+.resource-card>span>span{font-size:13px}
+.maker-section{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;border-top:1px solid var(--line);scroll-margin-top:20px}
+.maker-intro{align-self:start;position:sticky;top:124px}
+.maker-heading{display:flex;align-items:center;gap:18px}
+.maker-symbol{display:grid;place-items:center;width:66px;height:72px;flex-shrink:0;border:1px solid #596b2a;background:#181e10;border-radius:12px;color:var(--lime);font-size:32px;font-weight:600;direction:ltr}
+.maker-label{color:var(--muted);font-size:14px;margin-bottom:7px}
+.maker-heading h2{font-size:clamp(24px,2.6vw,36px);font-weight:600;letter-spacing:-1px;text-align:start}
+.maker-description{margin-top:28px;color:#c5c9bf;font-size:16px;line-height:1.95;max-width:53ch;text-wrap:pretty}
+.maker-principles{display:flex;flex-wrap:wrap;gap:14px 22px;margin-top:27px;color:var(--violet);font-size:12px}
+.maker-principles>span{display:flex;align-items:center;gap:8px}
+.maker-connections h3{font-size:15px;color:var(--muted);margin-bottom:19px;font-weight:400;line-height:1.8}
+.maker-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);column-gap:22px}
+.maker-link{display:flex;align-items:center;gap:12px;min-height:87px;min-width:0;border-bottom:1px solid var(--line);padding-block:16px;transition:color .2s,background .2s}
+.maker-link:hover{background:#151812;color:var(--lime)}
+.maker-link-icon{width:34px;height:38px;display:grid;place-items:center;color:var(--lime);flex-shrink:0}
+.maker-link-text{display:flex;flex-direction:column;gap:6px;min-width:0}
+.maker-link-text>span{font-size:14px;font-weight:500}
+.maker-link-text>bdi{font-size:11px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere;direction:ltr;text-align:start}
+.maker-link-arrow{margin-inline-start:auto;color:var(--muted);flex-shrink:0}
+[dir=rtl] .maker-heading h2{text-align:right;letter-spacing:0}
+[dir=rtl] .maker-description{line-height:2.2}
+[dir=rtl] .maker-link-text>bdi{text-align:right}
+[dir=rtl] .eyebrow,[dir=rtl] .network-bar{letter-spacing:0}
+[dir=rtl] .network-bar{direction:rtl}
+[dir=rtl] .hero h1{letter-spacing:0}
+[dir=rtl] .text-button>svg:last-child,[dir=rtl] .download-guide>svg:last-child{transform:scaleX(-1)}
+@media(max-width:1100px){
+  .main-nav{gap:15px}.main-nav a{font-size:11px}.header-inner{gap:16px}
+  .maker-section{gap:35px;grid-template-columns:1fr 1.1fr}
+  .maker-links{column-gap:14px}.maker-link{gap:7px}.maker-link-icon{width:27px}
+}
+@media(max-width:780px){
+  .main-nav a{font-size:15px}.network-bar{font-size:9px}
+  .hero-description{font-size:15px}.experience-copy>p,.developer-copy>p,.download-copy>p{font-size:14px}
+  .maker-section{grid-template-columns:1fr;gap:36px}.maker-intro{position:static}
+  .maker-heading h2{font-size:30px}.maker-description{font-size:15px;max-width:65ch}
+  .maker-links{column-gap:24px}.maker-link{gap:10px}.maker-link-icon{width:30px}
+  .language-button{min-width:80px}.header-actions{gap:8px}
+}
+@media(max-width:380px){
+  .maker-links{grid-template-columns:1fr}.maker-link{min-height:76px}
+  .maker-heading{gap:12px}.maker-symbol{width:49px;height:60px;font-size:26px}
+  .maker-heading h2{font-size:25px}.maker-principles{font-size:11px}
+  .header-inner{gap:8px}.brand>span{font-size:14px}.brand{gap:5px}
+  .header-actions{gap:4px}.language-button{min-width:68px;padding-inline:5px}
+}

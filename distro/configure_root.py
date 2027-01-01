@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+from package_mirrors import configure as configure_mirrors
 
 
 def main():
@@ -12,6 +13,7 @@ def main():
     root=Path('/var/tmp/void-os/root.x86_64')
     project=Path(__file__).resolve().parents[1]
     if not (root/'usr/bin/pacman').is_file():raise SystemExit('bootstrap root missing')
+    configure_mirrors(root)
     mounted=not os.path.ismount(root)
     if mounted:
         subprocess.run(['mount','--bind',str(root),str(root)],check=True)
